@@ -4,15 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>[이름]의 작품 포트폴리오</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="common/site-nav.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+<a class="skip" href="#works">작품으로 바로 가기</a>
+
 <!-- 공통 메뉴 -->
-<nav class="site-nav">
+<nav class="site-nav" aria-label="주 메뉴">
   <div class="site-wrap">
-    <div class="site-brand"><a class="site-logo" href="#about">my<span>works</span></a></div>
+    <div class="site-brand"><a class="site-logo" href="#about"><span class="logo-sun" aria-hidden="true"></span>my<span>works</span></a></div>
     <ul class="site-menu">
       <li><a href="#about">소개</a></li>
       <li><a href="#works">작품</a></li>
@@ -23,15 +28,56 @@
 
 <!-- 내 소개 (이름·문구는 자유롭게 바꾸세요) -->
 <header class="hero" id="about">
-  <div class="wrap">
-    <div class="avatar" aria-hidden="true">🧑‍💻</div>
-    <div>
-      <h1>안녕하세요, <span style="color:var(--accent)">[이름]</span>입니다</h1>
-      <p>코드는 몰라도, <strong>AI로 일을 덜어내는 법</strong>을 배우는 직장인입니다.
+  <div class="blob b1" aria-hidden="true"></div>
+  <div class="blob b2" aria-hidden="true"></div>
+  <div class="blob b3" aria-hidden="true"></div>
+
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <p class="hello">☀️ 오늘도 한 가지씩 만드는 중</p>
+      <h1>안녕하세요,<br><span class="name">[이름]</span>입니다</h1>
+      <p class="lead">코드는 몰라도, <strong>AI로 일을 덜어내는 법</strong>을 배우는 직장인입니다.
          Claude Code와 대화하며 브라우저에서 바로 열리는 3D 공간과 게임을 하나씩 만들어 보고 있어요.</p>
+      <div class="hero-actions">
+        <a class="btn btn-lg" href="#works">작품 구경하기 <span aria-hidden="true">↓</span></a>
+        <a class="btn btn-soft" href="#guestbook">방명록 남기기</a>
+      </div>
       <ul class="tags">
         <li>⚙️ 반복 업무 자동화</li><li>💬 AI와 대화하며 일하기</li><li>📊 데이터 정리와 시각화</li><li>🎮 3D · 게임 만들기</li>
       </ul>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 360 340">
+        <circle cx="180" cy="170" r="150" fill="#ffe3b8"/>
+        <circle cx="275" cy="70" r="34" fill="#ffc94d"/>
+        <g stroke="#ffc94d" stroke-width="6" stroke-linecap="round">
+          <line x1="275" y1="20" x2="275" y2="8"/><line x1="325" y1="70" x2="337" y2="70"/>
+          <line x1="310" y1="35" x2="319" y2="26"/><line x1="310" y1="105" x2="319" y2="114"/>
+        </g>
+        <!-- 책상 -->
+        <rect x="60" y="232" width="240" height="16" rx="8" fill="#c9764a"/>
+        <rect x="80" y="248" width="12" height="60" rx="6" fill="#b0643c"/>
+        <rect x="268" y="248" width="12" height="60" rx="6" fill="#b0643c"/>
+        <!-- 노트북 -->
+        <rect x="112" y="150" width="136" height="84" rx="12" fill="#fff8ee" stroke="#3b2a20" stroke-width="4"/>
+        <rect x="124" y="162" width="112" height="60" rx="6" fill="#ffd7c2"/>
+        <polygon points="160,178 160,206 184,192" fill="#e0643c"/>
+        <rect x="196" y="178" width="28" height="8" rx="4" fill="#8fb39a"/>
+        <rect x="196" y="194" width="20" height="8" rx="4" fill="#ffc94d"/>
+        <!-- 머그컵 -->
+        <rect x="262" y="198" width="26" height="34" rx="7" fill="#8fb39a"/>
+        <path d="M288 206 q12 0 12 10 q0 10 -12 10" fill="none" stroke="#8fb39a" stroke-width="5"/>
+        <path d="M270 186 q-5 -8 0 -14 M280 186 q-5 -8 0 -14" fill="none" stroke="#d9a07a" stroke-width="3" stroke-linecap="round"/>
+        <!-- 화분 -->
+        <path d="M72 232 l6 -28 h28 l6 28 z" fill="#e0643c"/>
+        <ellipse cx="82" cy="186" rx="10" ry="20" fill="#8fb39a" transform="rotate(-25 82 186)"/>
+        <ellipse cx="102" cy="184" rx="10" ry="22" fill="#7aa386" transform="rotate(20 102 184)"/>
+        <!-- 반짝이 -->
+        <path d="M60 110 l5 12 l12 5 l-12 5 l-5 12 l-5 -12 l-12 -5 l12 -5 z" fill="#ff9e7a"/>
+        <circle cx="120" cy="80" r="6" fill="#8fb39a"/>
+        <circle cx="310" cy="160" r="5" fill="#ff9e7a"/>
+      </svg>
     </div>
   </div>
 </header>
@@ -40,24 +86,36 @@
   <!-- 작품 카드 3개 -->
   <section id="works">
     <div class="wrap">
+      <p class="eyebrow">WORKS</p>
       <h2 class="section-title">작품</h2>
       <p class="section-sub">카드를 누르면 작품이 열려요. 3D 작품 2개는 Three.js, 게임은 Canvas로 만들었어요.</p>
 
       <div class="cards">
         <!-- 1. home-3d.html -->
-        <article class="card">
+        <article class="card c-peach">
           <a class="thumb" href="3D/home-3d.html" aria-label="우리 집 3D 둘러보기 열기">
             <span class="badge wip">제작 중</span>
             <svg viewBox="0 0 320 200" role="img" aria-hidden="true">
-              <rect width="320" height="200" fill="#dceaf5"/>
-              <polygon points="160,40 270,95 160,150 50,95" fill="#e9d9bf"/>
-              <polygon points="50,95 160,150 160,170 50,115" fill="#c9b08a"/>
-              <polygon points="160,150 270,95 270,115 160,170" fill="#b39672"/>
-              <polyline points="105,67 160,95 215,67" fill="none" stroke="#fff" stroke-width="4"/>
-              <line x1="160" y1="95" x2="160" y2="150" stroke="#fff" stroke-width="4"/>
-              <line x1="105" y1="122" x2="160" y2="95" stroke="#fff" stroke-width="4"/>
-              <rect x="120" y="85" width="22" height="12" rx="3" fill="#7a9cc6" transform="skewY(15) translate(0,-35)"/>
-              <circle cx="190" cy="100" r="6" fill="#e07a4f"/>
+              <rect width="320" height="200" fill="#ffe6d3"/>
+              <circle cx="262" cy="46" r="22" fill="#ffc94d"/>
+              <ellipse cx="160" cy="172" rx="130" ry="18" fill="#f6cdb0"/>
+              <!-- 집 바닥 (아이소메트릭) -->
+              <polygon points="160,58 268,110 160,162 52,110" fill="#fff8ee"/>
+              <polygon points="52,110 160,162 160,178 52,126" fill="#e8a07a"/>
+              <polygon points="160,162 268,110 268,126 160,178" fill="#d4825a"/>
+              <!-- 벽 -->
+              <g stroke="#c9764a" stroke-width="5" stroke-linecap="round">
+                <polyline points="106,84 160,110 214,84" fill="none"/>
+                <line x1="160" y1="110" x2="160" y2="162"/>
+                <line x1="106" y1="136" x2="160" y2="110"/>
+              </g>
+              <!-- 가구 -->
+              <polygon points="186,104 206,94 222,102 202,112" fill="#8fb39a"/>
+              <polygon points="118,104 132,97 146,104 132,111" fill="#ffc94d"/>
+              <polygon points="186,138 204,129 224,139 206,148" fill="#ff9e7a"/>
+              <!-- 사람 -->
+              <circle cx="128" cy="130" r="6" fill="#3b2a20"/>
+              <rect x="123" y="136" width="10" height="12" rx="4" fill="#e0643c"/>
             </svg>
           </a>
           <div class="card-body">
@@ -70,19 +128,35 @@
         </article>
 
         <!-- 2. world.html -->
-        <article class="card">
+        <article class="card c-butter">
           <a class="thumb" href="3D/world.html" aria-label="우리 집 3D world 열기">
             <span class="badge wip">제작 중 · 4단계까지</span>
             <svg viewBox="0 0 320 200" role="img" aria-hidden="true">
-              <rect width="320" height="200" fill="#1f2a44"/>
-              <circle cx="270" cy="40" r="16" fill="#f6e7b0"/>
-              <rect x="40" y="60" width="240" height="120" rx="6" fill="#2f3d5c"/>
-              <rect x="60" y="80" width="90" height="70" rx="4" fill="#ffd98a" opacity=".9"/>
-              <rect x="170" y="80" width="90" height="70" rx="4" fill="#3a4a6c"/>
-              <rect x="186" y="96" width="58" height="34" rx="2" fill="#69c3ff"/>
-              <line x1="160" y1="92" x2="160" y2="108" stroke="#fff" stroke-width="2"/>
-              <line x1="152" y1="100" x2="168" y2="100" stroke="#fff" stroke-width="2"/>
-              <circle cx="105" cy="78" r="5" fill="#fff6cf"/>
+              <!-- 반은 낮, 반은 저녁 -->
+              <rect width="320" height="200" fill="#fff1c7"/>
+              <path d="M160 0 H320 V200 H160 z" fill="#f7b894"/>
+              <circle cx="70" cy="40" r="16" fill="#ffc94d"/>
+              <path d="M262 28 a16 16 0 1 0 14 24 a12 12 0 1 1 -14 -24 z" fill="#fff8ee"/>
+              <!-- 거실 -->
+              <rect x="30" y="70" width="260" height="110" rx="18" fill="#fff8ee"/>
+              <!-- 전등 -->
+              <line x1="100" y1="70" x2="100" y2="88" stroke="#3b2a20" stroke-width="3"/>
+              <path d="M86 100 q14 -18 28 0 z" fill="#ffc94d"/>
+              <path d="M76 104 L124 104 L140 150 L60 150 z" fill="#ffe7a1" opacity=".7"/>
+              <!-- 소파 -->
+              <rect x="56" y="140" width="92" height="28" rx="12" fill="#8fb39a"/>
+              <rect x="48" y="132" width="20" height="36" rx="10" fill="#7aa386"/>
+              <rect x="136" y="132" width="20" height="36" rx="10" fill="#7aa386"/>
+              <!-- TV -->
+              <rect x="186" y="98" width="80" height="50" rx="8" fill="#3b2a20"/>
+              <rect x="193" y="105" width="66" height="36" rx="4" fill="#ff9e7a"/>
+              <rect x="216" y="148" width="20" height="16" fill="#3b2a20"/>
+              <!-- 십자선 -->
+              <g stroke="#e0643c" stroke-width="3" stroke-linecap="round">
+                <line x1="226" y1="115" x2="226" y2="131"/><line x1="218" y1="123" x2="234" y2="123"/>
+              </g>
+              <rect x="240" y="80" width="34" height="18" rx="6" fill="#e0643c"/>
+              <text x="257" y="93" fill="#fff" font-size="11" font-weight="700" text-anchor="middle" font-family="sans-serif">E</text>
             </svg>
           </a>
           <div class="card-body">
@@ -95,31 +169,35 @@
         </article>
 
         <!-- 3. my-arcade/game.html -->
-        <article class="card">
+        <article class="card c-sage">
           <a class="thumb" href="my-arcade/game.html" aria-label="블록 스택 열기">
-            <span class="badge">완성</span>
+            <span class="badge done">완성</span>
             <svg viewBox="0 0 320 200" role="img" aria-hidden="true">
-              <rect width="320" height="200" fill="#1d1b2f"/>
-              <rect x="110" y="20" width="100" height="170" fill="#2a2740" stroke="#4a4566"/>
-              <g stroke="#1d1b2f" stroke-width="2">
-                <rect x="140" y="30" width="20" height="20" fill="#ffb347"/>
-                <rect x="160" y="30" width="20" height="20" fill="#ffb347"/>
-                <rect x="160" y="50" width="20" height="20" fill="#ffb347"/>
-                <rect x="160" y="70" width="20" height="20" fill="#ffb347"/>
-                <rect x="110" y="170" width="20" height="20" fill="#6ec1e4"/>
-                <rect x="130" y="170" width="20" height="20" fill="#6ec1e4"/>
-                <rect x="150" y="170" width="20" height="20" fill="#9be07a"/>
-                <rect x="170" y="170" width="20" height="20" fill="#9be07a"/>
-                <rect x="190" y="170" width="20" height="20" fill="#e07a4f"/>
-                <rect x="110" y="150" width="20" height="20" fill="#c38fe8"/>
-                <rect x="130" y="150" width="20" height="20" fill="#c38fe8"/>
-                <rect x="170" y="150" width="20" height="20" fill="#e07a4f"/>
-                <rect x="190" y="150" width="20" height="20" fill="#e07a4f"/>
-                <rect x="110" y="130" width="20" height="20" fill="#c38fe8"/>
+              <rect width="320" height="200" fill="#e3efdf"/>
+              <circle cx="40" cy="160" r="40" fill="#d2e4cc"/>
+              <circle cx="290" cy="30" r="30" fill="#d2e4cc"/>
+              <rect x="104" y="16" width="112" height="176" rx="16" fill="#fff8ee"/>
+              <g>
+                <rect x="144" y="30" width="20" height="20" rx="5" fill="#ffc94d"/>
+                <rect x="164" y="30" width="20" height="20" rx="5" fill="#ffc94d"/>
+                <rect x="164" y="50" width="20" height="20" rx="5" fill="#ffc94d"/>
+                <rect x="164" y="70" width="20" height="20" rx="5" fill="#ffc94d"/>
+                <rect x="110" y="166" width="20" height="20" rx="5" fill="#8fb39a"/>
+                <rect x="130" y="166" width="20" height="20" rx="5" fill="#8fb39a"/>
+                <rect x="150" y="166" width="20" height="20" rx="5" fill="#ff9e7a"/>
+                <rect x="170" y="166" width="20" height="20" rx="5" fill="#ff9e7a"/>
+                <rect x="190" y="166" width="20" height="20" rx="5" fill="#e0643c"/>
+                <rect x="110" y="146" width="20" height="20" rx="5" fill="#d9a07a"/>
+                <rect x="130" y="146" width="20" height="20" rx="5" fill="#d9a07a"/>
+                <rect x="170" y="146" width="20" height="20" rx="5" fill="#e0643c"/>
+                <rect x="190" y="146" width="20" height="20" rx="5" fill="#e0643c"/>
+                <rect x="110" y="126" width="20" height="20" rx="5" fill="#d9a07a"/>
               </g>
-              <text x="228" y="50" fill="#f6e7b0" font-size="13" font-family="sans-serif">BEST</text>
-              <text x="228" y="70" fill="#fff" font-size="16" font-weight="700" font-family="sans-serif">12,800</text>
-              <text x="228" y="100" fill="#aaa" font-size="12" font-family="sans-serif">Lv 4</text>
+              <rect x="228" y="44" width="74" height="70" rx="12" fill="#fff8ee"/>
+              <text x="265" y="64" fill="#a8452a" font-size="12" font-weight="700" text-anchor="middle" font-family="sans-serif">BEST</text>
+              <text x="265" y="84" fill="#3b2a20" font-size="16" font-weight="700" text-anchor="middle" font-family="sans-serif">12,800</text>
+              <text x="265" y="104" fill="#5e7a63" font-size="12" text-anchor="middle" font-family="sans-serif">Lv 4</text>
+              <text x="58" y="70" font-size="28" fill="#5e7a63" text-anchor="middle">♪</text>
             </svg>
           </a>
           <div class="card-body">
@@ -131,12 +209,24 @@
           </div>
         </article>
       </div>
+
+      <!-- 연습작 모음 -->
+      <div class="practice">
+        <h3 class="practice-title">✏️ 연습작 모음</h3>
+        <ul class="practice-list">
+          <li><a href="Project/day1/rpg.html"><span class="p-ico" aria-hidden="true">🎅</span>산타의 선물 대작전 RPG</a></li>
+          <li><a href="Project/day1/christmas.html"><span class="p-ico" aria-hidden="true">🎄</span>크리스마스 트리 꾸미기</a></li>
+          <li><a href="Project/day1/index.html"><span class="p-ico" aria-hidden="true">🏃</span>한강공원 러닝 3D</a></li>
+          <li><a href="3D/eunhwa_world.html"><span class="p-ico" aria-hidden="true">🏠</span>우리 집 3D — eunhwa world</a></li>
+        </ul>
+      </div>
     </div>
   </section>
 
   <!-- 방명록 -->
   <section id="guestbook">
     <div class="wrap">
+      <p class="eyebrow">GUESTBOOK</p>
       <h2 class="section-title">방명록</h2>
       <p class="section-sub">작품을 보고 난 소감을 남겨 주세요. 글은 이 브라우저에 저장돼요.</p>
 
@@ -151,7 +241,7 @@
             <textarea id="gbMsg" maxlength="300" placeholder="어떤 작품이 제일 재미있었나요?" required></textarea>
           </div>
           <div class="count"><span id="gbCount">0</span> / 300</div>
-          <button class="btn" type="submit">남기기</button>
+          <button class="btn" type="submit">남기기 ✉️</button>
         </form>
 
         <div>
