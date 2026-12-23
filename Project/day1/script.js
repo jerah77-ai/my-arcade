@@ -55,7 +55,7 @@ function textTexture(text, bg, fg) {
    1. WORLD — 렌더러 · 조명 · 시간대 · 지형 · 구역
    ===================================================================== */
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.5 : 2));  // 휴대폰은 조금 낮춰 덜 버벅이게
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -537,6 +537,54 @@ addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { clearKeys(); if (state === 'play') openMenu(); });
 function clearKeys() { for (const k in keys) keys[k] = false; }
 
+// --- 모바일 터치 조작: 조이스틱·버튼이 위 keys 값을 대신 눌러 줌 ---
+const stick = { id: null, x: 0, y: 0 }, STICK_R = 50;
+let autoRun = false;
+function applyStick() {
+  if (state !== 'play') return;
+  const { x, y } = stick, mag = Math.hypot(x, y);
+  keys.KeyA = x < -0.35; keys.KeyD = x > 0.35;
+  keys.KeyW = y < -0.35 || (autoRun && y <= 0.35);
+  keys.KeyS = y > 0.35;
+  keys.ShiftLeft = keys.KeyW && (mag > 0.85 || autoRun);   // 끝까지 밀거나 자동 달리기면 질주
+  $('stick').classList.toggle('sprint', keys.ShiftLeft);
+}
+function moveStick(e) {
+  const r = $('stick').getBoundingClientRect();
+  let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  const d = Math.hypot(dx, dy);
+  if (d > STICK_R) { dx *= STICK_R / d; dy *= STICK_R / d; }
+  stick.x = dx / STICK_R; stick.y = dy / STICK_R;
+  $('stickKnob').style.transform = `translate(${dx}px, ${dy}px)`;
+  applyStick();
+}
+function releaseStick() {
+  stick.id = null; stick.x = stick.y = 0;
+  $('stickKnob').style.transform = '';
+  applyStick();
+}
+$('stick').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  stick.id = e.pointerId;
+  $('stick').setPointerCapture(e.pointerId);
+  moveStick(e);
+});
+$('stick').addEventListener('pointermove', e => { if (e.pointerId === stick.id) moveStick(e); });
+$('stick').addEventListener('pointerup', e => { if (e.pointerId === stick.id) releaseStick(); });
+$('stick').addEventListener('pointercancel', e => { if (e.pointerId === stick.id) releaseStick(); });
+const tap = (id, fn) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); fn(); });
+tap('tJump', () => { if (state === 'play') P.jumpBuffer = 0.15; });
+tap('tAuto', () => {
+  autoRun = !autoRun;
+  $('tAuto').classList.toggle('on', autoRun);
+  toast(autoRun ? '🏃 자동 달리기 켜짐' : '자동 달리기 꺼짐', 1);
+  applyStick();
+});
+tap('tTime', () => { if (state === 'play') cycleTime(); });
+tap('tMenu', () => { if (state === 'play') openMenu(); });
+$('dialog').addEventListener('click', () => { if (state === 'dialog') advanceDialog(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') openMenu(); });
+
 /* =====================================================================
    5. UI — HUD · 토스트 · 미니맵 · 대화창 · 메뉴 · 랭킹
    ===================================================================== */
@@ -547,6 +595,16 @@ const HELP = {
   run:     '<kbd>W</kbd> 앞 · <kbd>S</kbd> 뒤 · <kbd>A</kbd><kbd>D</kbd> 좌우 · <kbd>Shift</kbd> 질주 · <kbd>Enter</kbd> 점프 · <kbd>T</kbd> 시간대 · <kbd>Esc</kbd> 메뉴',
   explore: '<kbd>W</kbd> 앞 · <kbd>S</kbd> 뒤 · <kbd>A</kbd><kbd>D</kbd> 좌우 · <kbd>Shift</kbd> 질주 · <kbd>Enter</kbd> 점프 · <kbd>T</kbd> 시간대 · <kbd>Esc</kbd> 메뉴',
 };
+// 휴대폰·태블릿(손가락 터치)이면 터치 조작 화면과 안내 문구로 바꿈
+const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches;
+document.body.classList.toggle('touch', TOUCH);
+if (TOUCH) {
+  document.querySelector('#dialog .hint').textContent = '화면을 탭하면 다음 ▶';
+  document.querySelector('#startForm .sub').innerHTML =
+    '러닝 챌린지로 목표 거리를 완주하거나, 자유 탐험으로 공원을 둘러보세요.<br>' +
+    '왼쪽 조이스틱으로 달리고(끝까지 밀면 질주), 장애물은 <b>점프</b> 버튼으로 넘어요. 걸리면 1회당 +5초가 붙어요.';
+  $('resumeBtn').textContent = '계속하기';
+}
 
 // --- 미니맵 (위에서 본 지도, 위쪽이 한강) ---
 const mm = $('minimap').getContext('2d');
@@ -661,7 +719,11 @@ function renderRank(el, highlightId) {
 // 상태: title(시작 화면) / play(조작 중) / dialog(대화 중) / menu(일시정지) / finished(완주 화면)
 // 모드: run(러닝 챌린지) / explore(자유 탐험)
 let state = 'title', mode = 'run';
-function setState(s) { state = s; clearKeys(); }
+function setState(s) {
+  state = s; clearKeys();
+  document.body.dataset.state = s;   // 터치 버튼은 play 상태에서만 보임 (CSS)
+  if (s === 'play') applyStick();    // 조이스틱을 누른 채 대화가 끝나도 계속 달리게
+}
 
 // --- 저장 데이터 (프로필) ---
 const PROFILE_KEY = 'hangang-rpg-profile-v1';
@@ -715,8 +777,12 @@ function startExplore() {
   const nm = profile.name;
   showDialog([
     { who: '📢 공원 안내방송', text: `${nm} 님, 한강공원에 오신 걸 환영합니다!` },
-    { who: '📢 공원 안내방송', text: '오른쪽 위 미니맵으로 지금 있는 구역을 확인할 수 있어요. D키로 공원 안쪽, A키로 한강 쪽으로 이동해요.' },
-    { who: '📢 공원 안내방송', text: '잔디 광장, 편의점 앞, 선착장… 아직 준비 중인 곳도 있지만 천천히 둘러보세요. T키로 낮·저녁·밤을 바꿀 수 있어요.' },
+    { who: '📢 공원 안내방송', text: TOUCH
+        ? '오른쪽 위 미니맵으로 지금 있는 구역을 확인할 수 있어요. 조이스틱을 오른쪽으로 밀면 공원 안쪽, 왼쪽으로 밀면 한강 쪽으로 이동해요.'
+        : '오른쪽 위 미니맵으로 지금 있는 구역을 확인할 수 있어요. D키로 공원 안쪽, A키로 한강 쪽으로 이동해요.' },
+    { who: '📢 공원 안내방송', text: TOUCH
+        ? '잔디 광장, 편의점 앞, 선착장… 아직 준비 중인 곳도 있지만 천천히 둘러보세요. 위쪽 🌗 버튼으로 낮·저녁·밤을 바꿀 수 있어요.'
+        : '잔디 광장, 편의점 앞, 선착장… 아직 준비 중인 곳도 있지만 천천히 둘러보세요. T키로 낮·저녁·밤을 바꿀 수 있어요.' },
   ], () => toast('🌳 자유 탐험 시작'));
 }
 
@@ -982,5 +1048,5 @@ addEventListener('resize', () => {
 // --- 시작 ---
 setTimeOfDay(TIMES[profile.timeOfDay] ? profile.timeOfDay : 'day', true);
 goTitle();
-$('nameInput').focus();
+if (!TOUCH) $('nameInput').focus();   // 휴대폰에서는 키보드가 바로 튀어나오지 않게
 })();

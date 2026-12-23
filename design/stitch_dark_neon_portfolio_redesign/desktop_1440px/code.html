@@ -1,0 +1,635 @@
+<!DOCTYPE html><html lang="ko" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>myworks — [이름]의 게임 &amp; 3D 공간 포트폴리오</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#ff4da6',
+        'on-primary': '#0a0b14',
+        'primary-soft': '#3e0022',
+        'on-primary-soft': '#ffd9e5',
+        'secondary': '#00e5ff',
+        'on-secondary': '#0a0b14',
+        'secondary-soft': '#00363d',
+        'on-secondary-soft': '#9cf0ff',
+        'tertiary': '#e07a4f',
+        'on-tertiary': '#0a0b14',
+        'tertiary-soft': '#370e00',
+        'on-tertiary-soft': '#ffdbce',
+        'surface': '#0a0b14',
+        'on-surface': '#e6e8f2',
+        'surface-container': '#141628',
+        'on-surface-container': '#e6e8f2',
+        'surface-elevated': '#1c1f36',
+        'on-surface-elevated': '#f1efff',
+        'surface-bright': '#242845',
+        'on-surface-muted': '#a9a9c1',
+        'outline': '#2d2f42',
+        'outline-strong': '#44455a',
+        'error': '#ff5449',
+        'on-error': '#0a0b14',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '72px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Orbitron"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '60px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-lift': '220ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+  <style>
+    .arcade-grid-bg {
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(255, 77, 166, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 84% 18%, rgba(0, 229, 255, 0.07) 0%, transparent 40%),
+        linear-gradient(to right, rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    }
+    .neon-text-pink {
+      text-shadow: 0 0 8px rgba(255, 77, 166, 0.65), 0 0 24px rgba(255, 77, 166, 0.30);
+    }
+    .neon-text-cyan {
+      text-shadow: 0 0 8px rgba(0, 229, 255, 0.55), 0 0 18px rgba(0, 229, 255, 0.22);
+    }
+    .neon-btn-primary {
+      box-shadow: 0 0 14px rgba(255, 77, 166, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .neon-btn-primary:hover {
+      box-shadow: 0 0 22px rgba(255, 77, 166, 0.65), 0 6px 20px rgba(0, 0, 0, 0.45);
+      transform: translateY(-2px);
+    }
+    .neon-btn-primary:focus-visible {
+      outline: 2px solid #00e5ff;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px rgba(0, 229, 255, 0.28), 0 0 18px rgba(255, 77, 166, 0.45);
+    }
+    .neon-btn-secondary {
+      box-shadow: 0 0 10px rgba(0, 229, 255, 0.14);
+    }
+    .neon-btn-secondary:hover {
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.38);
+      transform: translateY(-2px);
+    }
+    .neon-btn-secondary:focus-visible {
+      outline: 2px solid #00e5ff;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px rgba(0, 229, 255, 0.25);
+    }
+    .neon-card {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .neon-card:hover {
+      border-color: rgba(0, 229, 255, 0.65);
+      box-shadow: 0 0 20px rgba(0, 229, 255, 0.20), 0 12px 28px rgba(0, 0, 0, 0.50);
+      transform: translateY(-4px);
+    }
+    .neon-card:focus-within {
+      outline: 2px solid #00e5ff;
+      outline-offset: 2px;
+    }
+    .neon-input:hover {
+      border-color: rgba(0, 229, 255, 0.45);
+    }
+    .neon-input:focus {
+      outline: none;
+      border-color: #00e5ff;
+      box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.22), 0 0 14px rgba(0, 229, 255, 0.18);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] arcade-grid-bg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Fixed Top Navigation (60px) -->
+  <header class="fixed top-0 inset-x-0 z-50 h-[60px] bg-surface/90 backdrop-blur-md border-b border-secondary/20">
+    <div class="max-w-[1080px] mx-auto h-full px-6 flex items-center justify-between gap-4">
+      <a href="#intro" class="font-display text-[20px] font-extrabold tracking-tight text-secondary neon-text-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-sm px-1">
+        myworks
+      </a>
+      <nav aria-label="주 메뉴" class="flex items-center gap-6">
+        <a href="#intro" class="font-label text-label-lg text-on-surface-muted hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-sm px-2 py-1 transition-colors duration-state-change">소개</a>
+        <a href="#works" class="font-label text-label-lg text-on-surface-muted hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-sm px-2 py-1 transition-colors duration-state-change">작품</a>
+        <a href="#guestbook" class="font-label text-label-lg text-on-surface-muted hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-sm px-2 py-1 transition-colors duration-state-change">방명록</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pt-[60px]">
+    <!-- Section 1: Hero / 소개 (over half viewport height) -->
+    <section id="intro" class="min-h-[540px] flex items-center border-b border-outline/80">
+      <div class="max-w-[1080px] mx-auto w-full px-6 py-16 flex flex-col items-start gap-7">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container border border-secondary/40">
+          <span class="w-2 h-2 rounded-full bg-secondary"></span>
+          <span class="font-mono text-mono-sm text-secondary">3D SPACES &amp; MINI GAMES</span>
+        </div>
+
+        <div class="flex flex-col gap-4 max-w-3xl">
+          <h1 class="font-headline text-display-lg font-extrabold tracking-tight text-on-surface-elevated text-balance">
+            안녕하세요,<br>
+            <span class="text-primary neon-text-pink">[이름]</span>입니다
+          </h1>
+          <p class="font-body text-body-lg text-on-surface-muted text-pretty">
+            코딩을 배우지 않은 직장인이 Claude Code와 대화하며 만든 게임과 3D 공간들
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5" aria-label="핵심 키워드">
+          <span class="px-3.5 py-1.5 rounded-full bg-surface-container border border-outline-strong text-on-surface font-label text-label-sm">#3D공간</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-surface-container border border-outline-strong text-on-surface font-label text-label-sm">#미니게임</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-surface-container border border-outline-strong text-on-surface font-label text-label-sm">#ClaudeCode</span>
+          <span class="px-3.5 py-1.5 rounded-full bg-surface-container border border-outline-strong text-on-surface font-label text-label-sm">#바이브코딩</span>
+        </div>
+
+        <div class="pt-2">
+          <!-- COMPONENT: button-primary -->
+          <a href="#works" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="neon-btn-primary inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded bg-primary text-on-primary font-label transition-[transform,box-shadow,background-color] duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">작품 보러 가기</span>
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_downward</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: 작품 (Featured 3 + Practice 4) -->
+    <section id="works" class="py-16 border-b border-outline/80">
+      <div class="max-w-[1080px] mx-auto px-6 flex flex-col gap-12">
+        <header class="flex flex-col gap-2">
+          <h2 class="font-headline text-headline-lg text-on-surface-elevated">대표 작품</h2>
+          <p class="font-body text-body-md text-on-surface-muted">직접 플레이하고 걸어 볼 수 있는 게임과 3D 공간입니다.</p>
+        </header>
+
+        <!-- Featured 3 Cards: 3 cols desktop, 2 cols tablet, 1 col mobile -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+
+          <!-- Featured 1: 블록 스택 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="neon-card flex flex-col justify-between h-full rounded-lg bg-surface-container border border-outline-strong/60 p-5 gap-4 transition-[transform,box-shadow,border-color] duration-card-lift ease-card-lift">
+            <div class="flex flex-col gap-4">
+              <!-- 16:10 Neon SVG Thumbnail: 밤하늘, 초승달, 모스크 실루엣, 주황·하늘·연두·보라 블록 -->
+              <div class="w-full aspect-[16/10] rounded-md bg-surface border border-outline overflow-hidden">
+                <svg viewBox="0 0 320 200" class="w-full h-full block" role="img" aria-label="블록 스택 네온 일러스트: 밤하늘, 초승달, 모스크 실루엣과 네온 블록">
+                  <defs>
+                    <linearGradient id="bs-sky" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#070812"></stop>
+                      <stop offset="100%" stop-color="#141936"></stop>
+                    </linearGradient>
+                  </defs>
+                  <rect width="320" height="200" fill="url(#bs-sky)"></rect>
+                  <!-- Stars -->
+                  <circle cx="42" cy="34" r="1.5" fill="#e6e8f2" opacity="0.8"></circle>
+                  <circle cx="96" cy="22" r="1" fill="#00e5ff" opacity="0.7"></circle>
+                  <circle cx="152" cy="44" r="1.2" fill="#e6e8f2" opacity="0.6"></circle>
+                  <circle cx="272" cy="30" r="1.5" fill="#e6e8f2" opacity="0.85"></circle>
+                  <circle cx="290" cy="64" r="1" fill="#00e5ff" opacity="0.7"></circle>
+                  <!-- Crescent Moon -->
+                  <path d="M250 34 A18 18 0 1 0 268 58 A14 14 0 1 1 250 34 Z" fill="#facc15" opacity="0.9"></path>
+                  <!-- Mosque Silhouette -->
+                  <path d="M0 200 L0 164 L22 164 L22 146 Q38 128 54 146 L54 164 L82 164 L82 152 L90 120 L98 152 L98 164 L126 164 L126 144 Q152 118 178 144 L178 164 L224 164 L224 150 Q242 134 260 150 L260 164 L286 164 L286 128 L292 108 L298 128 L298 164 L320 164 L320 200 Z" fill="#0a0d1c" stroke="#2d2f42" stroke-width="1"></path>
+                  <!-- Neon Falling & Stacked Blocks -->
+                  <g stroke-width="1.5">
+                    <!-- Orange L-block -->
+                    <rect x="116" y="138" width="22" height="22" rx="3" fill="#e07a4f" fill-opacity="0.28" stroke="#e07a4f"></rect>
+                    <rect x="138" y="138" width="22" height="22" rx="3" fill="#e07a4f" fill-opacity="0.28" stroke="#e07a4f"></rect>
+                    <rect x="160" y="138" width="22" height="22" rx="3" fill="#e07a4f" fill-opacity="0.28" stroke="#e07a4f"></rect>
+                    <!-- Sky Cyan I-block -->
+                    <rect x="116" y="116" width="22" height="22" rx="3" fill="#00e5ff" fill-opacity="0.25" stroke="#00e5ff"></rect>
+                    <rect x="138" y="116" width="22" height="22" rx="3" fill="#00e5ff" fill-opacity="0.25" stroke="#00e5ff"></rect>
+                    <!-- Lime Green T-block -->
+                    <rect x="160" y="116" width="22" height="22" rx="3" fill="#4ade80" fill-opacity="0.25" stroke="#4ade80"></rect>
+                    <rect x="182" y="116" width="22" height="22" rx="3" fill="#4ade80" fill-opacity="0.25" stroke="#4ade80"></rect>
+                    <rect x="182" y="94" width="22" height="22" rx="3" fill="#4ade80" fill-opacity="0.25" stroke="#4ade80"></rect>
+                    <!-- Purple Falling Block -->
+                    <rect x="138" y="54" width="22" height="22" rx="3" fill="#c084fc" fill-opacity="0.30" stroke="#c084fc"></rect>
+                    <rect x="160" y="54" width="22" height="22" rx="3" fill="#c084fc" fill-opacity="0.30" stroke="#c084fc"></rect>
+                    <rect x="138" y="76" width="22" height="22" rx="3" fill="#c084fc" fill-opacity="0.30" stroke="#c084fc"></rect>
+                  </g>
+                </svg>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-component-id="badge-status-complete" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-tertiary-soft border border-tertiary/60 text-on-tertiary-soft font-label text-label-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                    <span>완성</span>
+                  </span>
+                  <span class="font-mono text-mono-sm text-on-surface-muted">my-arcade/game.html</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-elevated">블록 스택</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+                  블록을 쌓아 줄을 지우는 퍼즐 게임. 레벨 1~10, 8비트 배경음악, 최고 점수 저장.
+                </p>
+              </div>
+            </div>
+
+            <footer class="pt-3 border-t border-outline flex flex-col gap-3">
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-surface-elevated text-secondary font-label text-label-sm">레벨 1~10</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-surface-elevated text-secondary font-label text-label-sm">8비트 BGM</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-surface-elevated text-tertiary font-label text-label-sm">최고 점수 저장</span>
+              </div>
+              <a href="my-arcade/game.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="neon-btn-secondary w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface-elevated border border-secondary/50 text-secondary hover:bg-secondary hover:text-on-secondary font-label transition-[transform,box-shadow,background-color,color] duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">작품 열기</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_outward</span>
+              </a>
+            </footer>
+          </article>
+
+          <!-- Featured 2: 우리 집 3D 둘러보기 -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="neon-card flex flex-col justify-between h-full rounded-lg bg-surface-container border border-outline-strong/60 p-5 gap-4 transition-[transform,box-shadow,border-color] duration-card-lift ease-card-lift">
+            <div class="flex flex-col gap-4">
+              <!-- 16:10 Neon SVG Thumbnail: 따뜻한 마루색, 하늘색, 3D 평면도 & 조이스틱 -->
+              <div class="w-full aspect-[16/10] rounded-md bg-surface border border-outline overflow-hidden">
+                <svg viewBox="0 0 320 200" class="w-full h-full block" role="img" aria-label="우리 집 3D 둘러보기 네온 일러스트: 따뜻한 마루색 평면도와 하늘색 3D 와이어프레임">
+                  <rect width="320" height="200" fill="#0b1324"></rect>
+                  <!-- Perspective floor grid -->
+                  <path d="M20 180 L160 115 L300 180 Z" fill="#b46934" fill-opacity="0.28" stroke="#d99b66" stroke-width="1.5"></path>
+                  <!-- Isometric 3D Floorplan -->
+                  <polygon points="80,126 160,86 240,126 160,166" fill="#d99b66" fill-opacity="0.24" stroke="#d99b66" stroke-width="2"></polygon>
+                  <!-- Sky Blue 3D Walls -->
+                  <polyline points="80,126 80,72 160,32 240,72 240,126" fill="none" stroke="#38bdf8" stroke-width="2"></polyline>
+                  <line x1="160" y1="32" x2="160" y2="86" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"></line>
+                  <line x1="120" y1="106" x2="120" y2="52" stroke="#00e5ff" stroke-width="1.2" opacity="0.7"></line>
+                  <line x1="200" y1="106" x2="200" y2="52" stroke="#00e5ff" stroke-width="1.2" opacity="0.7"></line>
+                  <!-- First-person view cone -->
+                  <circle cx="160" cy="134" r="5" fill="#00e5ff"></circle>
+                  <path d="M160 134 L132 104 L188 104 Z" fill="#00e5ff" fill-opacity="0.22"></path>
+                  <!-- Mobile Joystick HUD -->
+                  <circle cx="52" cy="154" r="20" fill="#141628" fill-opacity="0.85" stroke="#38bdf8" stroke-width="1.5"></circle>
+                  <circle cx="58" cy="148" r="8" fill="#38bdf8" fill-opacity="0.75"></circle>
+                </svg>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-component-id="badge-status-wip" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-secondary-soft border border-secondary/60 text-on-secondary-soft font-label text-label-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    <span>제작 중</span>
+                  </span>
+                  <span class="font-mono text-mono-sm text-on-surface-muted">3D/home-3d.html</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-elevated">우리 집 3D 둘러보기</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+                  실제 평면도로 지은 집을 1인칭으로 걷기. 위에서 내려다보기, 모바일 조이스틱.
+                </p>
+              </div>
+            </div>
+
+            <footer class="pt-3 border-t border-outline flex flex-col gap-3">
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-surface-elevated text-secondary font-label text-label-sm">1인칭 걷기</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-surface-elevated text-secondary font-label text-label-sm">탑뷰 전환</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-surface-elevated text-secondary font-label text-label-sm">모바일 조이스틱</span>
+              </div>
+              <a href="3D/home-3d.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="neon-btn-secondary w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface-elevated border border-secondary/50 text-secondary hover:bg-secondary hover:text-on-secondary font-label transition-[transform,box-shadow,background-color,color] duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">작품 열기</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_outward</span>
+              </a>
+            </footer>
+          </article>
+
+          <!-- Featured 3: 우리 집 3D — world -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="neon-card flex flex-col justify-between h-full rounded-lg bg-surface-container border border-outline-strong/60 p-5 gap-4 transition-[transform,box-shadow,border-color] duration-card-lift ease-card-lift">
+            <div class="flex flex-col gap-4">
+              <!-- 16:10 Neon SVG Thumbnail: 밤 창가의 노란 불빛, 남색, 십자선 -->
+              <div class="w-full aspect-[16/10] rounded-md bg-surface border border-outline overflow-hidden">
+                <svg viewBox="0 0 320 200" class="w-full h-full block" role="img" aria-label="우리 집 3D world 네온 일러스트: 남색 밤 창가의 노란 불빛과 상호작용 십자선">
+                  <rect width="320" height="200" fill="#0b1626"></rect>
+                  <!-- Night Room Silhouette -->
+                  <rect x="44" y="34" width="110" height="78" rx="4" fill="#14263f" stroke="#2d4a6e" stroke-width="1.5"></rect>
+                  <!-- Warm Yellow Window Light -->
+                  <rect x="52" y="42" width="44" height="62" rx="2" fill="#facc15" fill-opacity="0.22" stroke="#facc15" stroke-width="1.5"></rect>
+                  <rect x="102" y="42" width="44" height="62" rx="2" fill="#facc15" fill-opacity="0.18" stroke="#facc15" stroke-width="1.5"></rect>
+                  <!-- Glowing Floor Lamp & TV -->
+                  <rect x="194" y="76" width="84" height="52" rx="4" fill="#14263f" stroke="#00e5ff" stroke-width="1.5"></rect>
+                  <rect x="202" y="84" width="68" height="36" rx="2" fill="#00e5ff" fill-opacity="0.16"></rect>
+                  <!-- Sofa -->
+                  <rect x="76" y="138" width="96" height="30" rx="6" fill="#1c2f4f" stroke="#facc15" stroke-width="1.2"></rect>
+                  <!-- Crosshair Reticle -->
+                  <circle cx="236" cy="102" r="14" fill="none" stroke="#ff4da6" stroke-width="1.5"></circle>
+                  <line x1="236" y1="82" x2="236" y2="92" stroke="#ff4da6" stroke-width="1.5"></line>
+                  <line x1="236" y1="112" x2="236" y2="122" stroke="#ff4da6" stroke-width="1.5"></line>
+                  <line x1="216" y1="102" x2="226" y2="102" stroke="#ff4da6" stroke-width="1.5"></line>
+                  <line x1="246" y1="102" x2="256" y2="102" stroke="#ff4da6" stroke-width="1.5"></line>
+                  <circle cx="236" cy="102" r="2.5" fill="#ff4da6"></circle>
+                </svg>
+              </div>
+
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-component-id="badge-status-wip" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-secondary-soft border border-secondary/60 text-on-secondary-soft font-label text-label-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                    <span>제작 중</span>
+                  </span>
+                  <span class="font-mono text-mono-sm text-on-surface-muted">3D/world.html</span>
+                </div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface-elevated">우리 집 3D — world</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+                  십자선으로 가리켜 TV·전등·냉장고·세탁기를 켜고, 소파에 앉고, 낮/밤 전환.
+                </p>
+              </div>
+            </div>
+
+            <footer class="pt-3 border-t border-outline flex flex-col gap-3">
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-surface-elevated text-secondary font-label text-label-sm">사물 상호작용</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-surface-elevated text-secondary font-label text-label-sm">소파 앉기</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-surface-elevated text-tertiary font-label text-label-sm">낮/밤 전환</span>
+              </div>
+              <a href="3D/world.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="neon-btn-secondary w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface-elevated border border-secondary/50 text-secondary hover:bg-secondary hover:text-on-secondary font-label transition-[transform,box-shadow,background-color,color] duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">작품 열기</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_outward</span>
+              </a>
+            </footer>
+          </article>
+
+        </div>
+
+        <!-- Practice Works (4 items, lower visual weight) -->
+        <div class="flex flex-col gap-4 pt-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-headline text-headline-md text-on-surface">연습작 모음</h3>
+            <span class="font-mono text-mono-sm text-on-surface-muted">4개의 실험</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
+            <!-- Practice 1: 산타의 선물 대작전 RPG -->
+            <a href="Project/day1/rpg.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="neon-card flex flex-col justify-between rounded-md bg-surface-container/75 border border-outline p-4 gap-3 transition-[transform,box-shadow,border-color] duration-card-lift ease-card-lift">
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-muted">
+                    <span class="w-2 h-2 rounded-full bg-tertiary"></span>
+                    <span>연습작</span>
+                  </span>
+                  <span class="material-symbols-outlined text-[16px] text-on-surface-muted" aria-hidden="true">arrow_outward</span>
+                </div>
+                <h4 class="font-title text-body-lg font-bold text-on-surface">산타의 선물 대작전 RPG</h4>
+                <p class="font-body text-body-sm text-on-surface-muted">산타가 되어 선물을 나르는 미니 RPG</p>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-muted/80">Project/day1/rpg.html</span>
+            </a>
+
+            <!-- Practice 2: 우리집 크리스마스 트리 꾸미기 -->
+            <a href="Project/day1/christmas.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="neon-card flex flex-col justify-between rounded-md bg-surface-container/75 border border-outline p-4 gap-3 transition-[transform,box-shadow,border-color] duration-card-lift ease-card-lift">
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-muted">
+                    <span class="w-2 h-2 rounded-full bg-tertiary"></span>
+                    <span>연습작</span>
+                  </span>
+                  <span class="material-symbols-outlined text-[16px] text-on-surface-muted" aria-hidden="true">arrow_outward</span>
+                </div>
+                <h4 class="font-title text-body-lg font-bold text-on-surface">우리집 크리스마스 트리 꾸미기</h4>
+                <p class="font-body text-body-sm text-on-surface-muted">장식을 끌어다 트리를 꾸미고 이메일로 보내기</p>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-muted/80">Project/day1/christmas.html</span>
+            </a>
+
+            <!-- Practice 3: 한강공원 러닝 3D -->
+            <a href="Project/day1/index.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="neon-card flex flex-col justify-between rounded-md bg-surface-container/75 border border-outline p-4 gap-3 transition-[transform,box-shadow,border-color] duration-card-lift ease-card-lift">
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-muted">
+                    <span class="w-2 h-2 rounded-full bg-secondary"></span>
+                    <span>연습작</span>
+                  </span>
+                  <span class="material-symbols-outlined text-[16px] text-on-surface-muted" aria-hidden="true">arrow_outward</span>
+                </div>
+                <h4 class="font-title text-body-lg font-bold text-on-surface">한강공원 러닝 3D</h4>
+                <p class="font-body text-body-sm text-on-surface-muted">한강공원을 3D로 달리는 첫 3D 실습</p>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-muted/80">Project/day1/index.html</span>
+            </a>
+
+            <!-- Practice 4: 우리 집 3D — eunhwa world -->
+            <a href="3D/eunhwa_world.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="neon-card flex flex-col justify-between rounded-md bg-surface-container/75 border border-outline p-4 gap-3 transition-[transform,box-shadow,border-color] duration-card-lift ease-card-lift">
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-muted">
+                    <span class="w-2 h-2 rounded-full bg-on-surface-muted"></span>
+                    <span>제작 중</span>
+                  </span>
+                  <span class="material-symbols-outlined text-[16px] text-on-surface-muted" aria-hidden="true">arrow_outward</span>
+                </div>
+                <h4 class="font-title text-body-lg font-bold text-on-surface">우리 집 3D — eunhwa world</h4>
+                <p class="font-body text-body-sm text-on-surface-muted">같은 집을 가로·세로 2배로 넓힌 버전</p>
+              </div>
+              <span class="font-mono text-mono-sm text-on-surface-muted/80">3D/eunhwa_world.html</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 방명록 (Desktop: left form, right list; Tablet/Mobile: stacked) -->
+    <section id="guestbook" class="py-16">
+      <div class="max-w-[1080px] mx-auto px-6 flex flex-col gap-8">
+        <header class="flex flex-wrap items-end justify-between gap-4">
+          <div class="flex flex-col gap-2">
+            <h2 class="font-headline text-headline-lg text-on-surface-elevated">방명록</h2>
+            <p class="font-body text-body-md text-on-surface-muted">작품을 둘러본 소감이나 응원을 자유롭게 남겨 주세요.</p>
+          </div>
+          <button id="toggle-empty-preview" type="button" class="px-3.5 py-1.5 rounded-full bg-surface-container border border-outline-strong text-on-surface-muted hover:text-secondary hover:border-secondary/60 font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+            빈 화면 미리보기
+          </button>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Left: Guestbook Form -->
+          <form id="guestbook-form" class="lg:col-span-5 rounded-lg bg-surface-container border border-outline-strong/60 p-6 flex flex-col gap-5">
+            <label class="flex flex-col gap-2">
+              <span class="font-label text-label-sm text-on-surface">닉네임 <span class="text-on-surface-muted">(최대 20자)</span></span>
+              <input id="gb-nickname" type="text" maxlength="20" required placeholder="이름 또는 닉네임" class="neon-input w-full px-4 py-2.5 rounded bg-surface border border-outline-strong text-on-surface placeholder:text-on-surface-muted/60 font-body text-body-md transition-[border-color,box-shadow] duration-state-change">
+            </label>
+
+            <label class="flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-label text-label-sm text-on-surface">소감 <span class="text-on-surface-muted">(최대 300자)</span></span>
+                <span id="gb-counter" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">0 / 300</span>
+              </div>
+              <textarea id="gb-message" rows="4" maxlength="300" required placeholder="어떤 작품이 가장 재미있었나요?" class="neon-input w-full px-4 py-2.5 rounded bg-surface border border-outline-strong text-on-surface placeholder:text-on-surface-muted/60 font-body text-body-md resize-none transition-[border-color,box-shadow] duration-state-change"></textarea>
+            </label>
+
+            <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="neon-btn-primary w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-primary text-on-primary font-label transition-[transform,box-shadow,background-color] duration-state-change cursor-pointer">
+              <span data-design-text-token="label-lg">남기기</span>
+            </button>
+          </form>
+
+          <!-- Right: Guestbook Entries + Empty State -->
+          <div class="lg:col-span-7 flex flex-col gap-4">
+            <div id="guestbook-list" class="flex flex-col gap-4"></div>
+
+            <!-- Empty State (shown when list is empty or toggled) -->
+            <div id="guestbook-empty" hidden class="rounded-lg bg-surface-container/60 border border-dashed border-secondary/35 p-10 flex flex-col items-center justify-center text-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-secondary-soft/60 border border-secondary/40 flex items-center justify-center text-secondary">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">forum</span>
+              </div>
+              <p class="font-title text-title-md text-on-surface-elevated">아직 남긴 글이 없어요</p>
+              <p class="font-body text-body-sm text-on-surface-muted max-w-sm">
+                첫 번째 발자국을 남겨 보세요! 왼쪽 입력창에 닉네임과 짧은 소감을 적고 &#34;남기기&#34;를 누르면 바로 등록됩니다.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-outline/80 py-8">
+    <div class="max-w-[1080px] mx-auto px-6 flex items-center justify-center text-center">
+      <p class="font-body text-body-sm text-on-surface-muted">
+        © 2026 [이름] · 오늘도 한 가지씩 만들어 보는 중
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const form = document.getElementById('guestbook-form');
+      const nicknameInput = document.getElementById('gb-nickname');
+      const messageInput = document.getElementById('gb-message');
+      const counter = document.getElementById('gb-counter');
+      const listEl = document.getElementById('guestbook-list');
+      const emptyEl = document.getElementById('guestbook-empty');
+      const toggleBtn = document.getElementById('toggle-empty-preview');
+
+      let forceEmpty = false;
+      let entries = [
+        { id: 1, name: '수강생 민수', date: '2026.12.22', text: '블록 스택 8비트 음악이랑 모스크 밤하늘 분위기가 정말 잘 어울려요! 레벨 6까지 깼습니다.' },
+        { id: 2, name: '동료 지현', date: '2026.12.21', text: '우리 집 3D world에서 십자선으로 전등 켜고 낮/밤 바꾸는 게 너무 신기해요!' }
+      ];
+
+      function render() {
+        const showEmpty = forceEmpty || entries.length === 0;
+        listEl.hidden = showEmpty;
+        emptyEl.hidden = !showEmpty;
+        toggleBtn.textContent = showEmpty ? '방명록 예시 보기' : '빈 화면 미리보기';
+
+        listEl.innerHTML = '';
+        entries.forEach(function (entry) {
+          const card = document.createElement('article');
+          card.className = 'rounded-md bg-surface-container border border-outline-strong/50 p-5 flex flex-col gap-2.5';
+          card.innerHTML =
+            '<div class="flex items-center justify-between gap-3">' +
+              '<div class="flex items-center gap-3">' +
+                '<span class="font-label text-label-lg text-secondary"></span>' +
+                '<span class="font-mono text-mono-sm text-on-surface-muted tabular-nums"></span>' +
+              '</div>' +
+              '<button type="button" aria-label="방명록 글 삭제" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-surface-elevated border border-outline text-on-surface-muted hover:text-error hover:border-error/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary transition-colors cursor-pointer">' +
+                '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>' +
+              '</button>' +
+            '</div>' +
+            '<p class="font-body text-body-md text-on-surface"></p>';
+
+          card.querySelector('span.text-secondary').textContent = entry.name;
+          card.querySelector('span.font-mono').textContent = entry.date;
+          card.querySelector('p').textContent = entry.text;
+          card.querySelector('button').addEventListener('click', function () {
+            entries = entries.filter(function (item) { return item.id !== entry.id; });
+            render();
+          });
+          listEl.appendChild(card);
+        });
+      }
+
+      messageInput.addEventListener('input', function () {
+        counter.textContent = messageInput.value.length + ' / 300';
+      });
+
+      toggleBtn.addEventListener('click', function () {
+        forceEmpty = !forceEmpty;
+        render();
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = nicknameInput.value.trim();
+        const text = messageInput.value.trim();
+        if (!name || !text) return;
+        forceEmpty = false;
+        entries.unshift({
+          id: Date.now(),
+          name: name,
+          date: '2026.12.23',
+          text: text
+        });
+        nicknameInput.value = '';
+        messageInput.value = '';
+        counter.textContent = '0 / 300';
+        render();
+      });
+
+      render();
+    })();
+  </script>
+
+
+</body></html>

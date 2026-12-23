@@ -1,0 +1,367 @@
+<!DOCTYPE html><html lang="ko" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>myworks — [이름]의 포트폴리오 (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#ff4da6',
+        'on-primary': '#0a0b14',
+        'primary-soft': '#3e0022',
+        'on-primary-soft': '#ffd9e5',
+        'secondary': '#00e5ff',
+        'on-secondary': '#0a0b14',
+        'secondary-soft': '#00363d',
+        'on-secondary-soft': '#9cf0ff',
+        'tertiary': '#e07a4f',
+        'on-tertiary': '#0a0b14',
+        'tertiary-soft': '#370e00',
+        'on-tertiary-soft': '#ffdbce',
+        'surface': '#0a0b14',
+        'on-surface': '#e6e8f2',
+        'surface-container': '#141628',
+        'on-surface-container': '#e6e8f2',
+        'surface-elevated': '#1c1f36',
+        'on-surface-elevated': '#f1efff',
+        'surface-bright': '#242845',
+        'on-surface-muted': '#a9a9c1',
+        'outline': '#2d2f42',
+        'outline-strong': '#44455a',
+        'error': '#ff5449',
+        'on-error': '#0a0b14',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '72px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Orbitron"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '60px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-lg': ['17px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-lift': '220ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-lift': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+  <style>
+    .arcade-grid-bg {
+      background-image:
+        radial-gradient(circle at 20% 8%, rgba(255, 77, 166, 0.10) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(0, 229, 255, 0.08) 0%, transparent 40%),
+        linear-gradient(to right, rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    }
+    .neon-text-pink {
+      text-shadow: 0 0 8px rgba(255, 77, 166, 0.65), 0 0 22px rgba(255, 77, 166, 0.30);
+    }
+    .neon-text-cyan {
+      text-shadow: 0 0 8px rgba(0, 229, 255, 0.55), 0 0 18px rgba(0, 229, 255, 0.22);
+    }
+    .neon-btn-primary {
+      box-shadow: 0 0 14px rgba(255, 77, 166, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .neon-btn-primary:focus-visible {
+      outline: 2px solid #00e5ff;
+      outline-offset: 2px;
+    }
+    .neon-input:focus {
+      outline: none;
+      border-color: #00e5ff;
+      box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.22);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; transform: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[884px] arcade-grid-bg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Fixed Top Navigation (60px) -->
+  <header class="fixed top-0 inset-x-0 z-50 h-[60px] bg-surface/90 backdrop-blur-md border-b border-secondary/20">
+    <div class="w-full h-full px-5 flex items-center justify-between gap-3">
+      <a href="#intro" class="font-display text-[18px] font-extrabold tracking-tight text-secondary neon-text-cyan">
+        myworks
+      </a>
+      <nav aria-label="주 메뉴" class="flex items-center gap-4">
+        <a href="#intro" class="font-label text-label-sm text-on-surface-muted hover:text-secondary px-1.5 py-1">소개</a>
+        <a href="#works" class="font-label text-label-sm text-on-surface-muted hover:text-secondary px-1.5 py-1">작품</a>
+        <a href="#guestbook" class="font-label text-label-sm text-on-surface-muted hover:text-secondary px-1.5 py-1">방명록</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="pt-[60px]">
+    <!-- Section 1: Hero / 소개 -->
+    <section id="intro" class="min-h-[460px] flex items-center border-b border-outline/80">
+      <div class="w-full px-5 py-12 flex flex-col items-start gap-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container border border-secondary/40">
+          <span class="w-2 h-2 rounded-full bg-secondary"></span>
+          <span class="font-mono text-mono-sm text-secondary">3D &amp; MINI GAMES</span>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <h1 class="font-headline text-display-lg-mobile font-extrabold tracking-tight text-on-surface-elevated">
+            안녕하세요,<br>
+            <span class="text-primary neon-text-pink">[이름]</span>입니다
+          </h1>
+          <p class="font-body text-body-md text-on-surface-muted text-pretty">
+            코딩을 배우지 않은 직장인이 Claude Code와 대화하며 만든 게임과 3D 공간들
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2" aria-label="핵심 키워드">
+          <span class="px-3 py-1 rounded-full bg-surface-container border border-outline-strong text-on-surface font-label text-label-sm">#3D공간</span>
+          <span class="px-3 py-1 rounded-full bg-surface-container border border-outline-strong text-on-surface font-label text-label-sm">#미니게임</span>
+          <span class="px-3 py-1 rounded-full bg-surface-container border border-outline-strong text-on-surface font-label text-label-sm">#ClaudeCode</span>
+          <span class="px-3 py-1 rounded-full bg-surface-container border border-outline-strong text-on-surface font-label text-label-sm">#바이브코딩</span>
+        </div>
+
+        <a href="#works" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="neon-btn-primary w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded bg-primary text-on-primary font-label">
+          <span data-design-text-token="label-lg">작품 보러 가기</span>
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_downward</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Section 2: 작품 (1-column stack on mobile) -->
+    <section id="works" class="py-12 border-b border-outline/80">
+      <div class="w-full px-5 flex flex-col gap-8">
+        <header class="flex flex-col gap-1.5">
+          <h2 class="font-headline text-headline-lg-mobile text-on-surface-elevated">대표 작품</h2>
+          <p class="font-body text-body-sm text-on-surface-muted">직접 플레이하고 걸어 볼 수 있는 게임과 3D 공간입니다.</p>
+        </header>
+
+        <div class="grid grid-cols-1 gap-5">
+          <!-- Featured 1: 블록 스택 -->
+          <article class="flex flex-col rounded-lg bg-surface-container border border-outline-strong/60 p-4 gap-4">
+            <div class="w-full aspect-[16/10] rounded-md bg-surface border border-outline overflow-hidden">
+              <svg viewBox="0 0 320 200" class="w-full h-full block" role="img" aria-label="블록 스택 네온 일러스트">
+                <rect width="320" height="200" fill="#0b1024"></rect>
+                <circle cx="42" cy="34" r="1.5" fill="#e6e8f2" opacity="0.8"></circle>
+                <circle cx="152" cy="44" r="1.2" fill="#e6e8f2" opacity="0.6"></circle>
+                <circle cx="272" cy="30" r="1.5" fill="#e6e8f2" opacity="0.85"></circle>
+                <path d="M250 34 A18 18 0 1 0 268 58 A14 14 0 1 1 250 34 Z" fill="#facc15" opacity="0.9"></path>
+                <path d="M0 200 L0 164 L22 164 L22 146 Q38 128 54 146 L54 164 L82 164 L82 152 L90 120 L98 152 L98 164 L126 164 L126 144 Q152 118 178 144 L178 164 L224 164 L224 150 Q242 134 260 150 L260 164 L286 164 L286 128 L292 108 L298 128 L298 164 L320 164 L320 200 Z" fill="#0a0d1c" stroke="#2d2f42" stroke-width="1"></path>
+                <rect x="116" y="138" width="22" height="22" rx="3" fill="#e07a4f" fill-opacity="0.3" stroke="#e07a4f" stroke-width="1.5"></rect>
+                <rect x="138" y="138" width="22" height="22" rx="3" fill="#e07a4f" fill-opacity="0.3" stroke="#e07a4f" stroke-width="1.5"></rect>
+                <rect x="160" y="138" width="22" height="22" rx="3" fill="#e07a4f" fill-opacity="0.3" stroke="#e07a4f" stroke-width="1.5"></rect>
+                <rect x="116" y="116" width="22" height="22" rx="3" fill="#00e5ff" fill-opacity="0.28" stroke="#00e5ff" stroke-width="1.5"></rect>
+                <rect x="138" y="116" width="22" height="22" rx="3" fill="#00e5ff" fill-opacity="0.28" stroke="#00e5ff" stroke-width="1.5"></rect>
+                <rect x="160" y="116" width="22" height="22" rx="3" fill="#4ade80" fill-opacity="0.28" stroke="#4ade80" stroke-width="1.5"></rect>
+                <rect x="138" y="54" width="22" height="22" rx="3" fill="#c084fc" fill-opacity="0.3" stroke="#c084fc" stroke-width="1.5"></rect>
+                <rect x="160" y="54" width="22" height="22" rx="3" fill="#c084fc" fill-opacity="0.3" stroke="#c084fc" stroke-width="1.5"></rect>
+              </svg>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-tertiary-soft border border-tertiary/60 text-on-tertiary-soft font-label text-label-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>완성
+                </span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">my-arcade/game.html</span>
+              </div>
+              <h3 class="font-title text-title-md text-on-surface-elevated">블록 스택</h3>
+              <p class="font-body text-body-sm text-on-surface-muted">블록을 쌓아 줄을 지우는 퍼즐 게임. 레벨 1~10, 8비트 배경음악, 최고 점수 저장.</p>
+            </div>
+            <a href="my-arcade/game.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface-elevated border border-secondary/50 text-secondary font-label">
+              <span data-design-text-token="label-lg">작품 열기</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_outward</span>
+            </a>
+          </article>
+
+          <!-- Featured 2: 우리 집 3D 둘러보기 -->
+          <article class="flex flex-col rounded-lg bg-surface-container border border-outline-strong/60 p-4 gap-4">
+            <div class="w-full aspect-[16/10] rounded-md bg-surface border border-outline overflow-hidden">
+              <svg viewBox="0 0 320 200" class="w-full h-full block" role="img" aria-label="우리 집 3D 둘러보기 네온 일러스트">
+                <rect width="320" height="200" fill="#0b1324"></rect>
+                <polygon points="80,126 160,86 240,126 160,166" fill="#d99b66" fill-opacity="0.24" stroke="#d99b66" stroke-width="2"></polygon>
+                <polyline points="80,126 80,72 160,32 240,72 240,126" fill="none" stroke="#38bdf8" stroke-width="2"></polyline>
+                <circle cx="160" cy="134" r="5" fill="#00e5ff"></circle>
+                <circle cx="52" cy="154" r="20" fill="#141628" stroke="#38bdf8" stroke-width="1.5"></circle>
+                <circle cx="58" cy="148" r="8" fill="#38bdf8" fill-opacity="0.75"></circle>
+              </svg>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-soft border border-secondary/60 text-on-secondary-soft font-label text-label-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>제작 중
+                </span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">3D/home-3d.html</span>
+              </div>
+              <h3 class="font-title text-title-md text-on-surface-elevated">우리 집 3D 둘러보기</h3>
+              <p class="font-body text-body-sm text-on-surface-muted">실제 평면도로 지은 집을 1인칭으로 걷기. 위에서 내려다보기, 모바일 조이스틱.</p>
+            </div>
+            <a href="3D/home-3d.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface-elevated border border-secondary/50 text-secondary font-label">
+              <span data-design-text-token="label-lg">작품 열기</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_outward</span>
+            </a>
+          </article>
+
+          <!-- Featured 3: 우리 집 3D — world -->
+          <article class="flex flex-col rounded-lg bg-surface-container border border-outline-strong/60 p-4 gap-4">
+            <div class="w-full aspect-[16/10] rounded-md bg-surface border border-outline overflow-hidden">
+              <svg viewBox="0 0 320 200" class="w-full h-full block" role="img" aria-label="우리 집 3D world 네온 일러스트">
+                <rect width="320" height="200" fill="#0b1626"></rect>
+                <rect x="44" y="34" width="110" height="78" rx="4" fill="#14263f" stroke="#2d4a6e" stroke-width="1.5"></rect>
+                <rect x="52" y="42" width="44" height="62" rx="2" fill="#facc15" fill-opacity="0.22" stroke="#facc15" stroke-width="1.5"></rect>
+                <rect x="102" y="42" width="44" height="62" rx="2" fill="#facc15" fill-opacity="0.18" stroke="#facc15" stroke-width="1.5"></rect>
+                <rect x="194" y="76" width="84" height="52" rx="4" fill="#14263f" stroke="#00e5ff" stroke-width="1.5"></rect>
+                <circle cx="236" cy="102" r="14" fill="none" stroke="#ff4da6" stroke-width="1.5"></circle>
+                <circle cx="236" cy="102" r="2.5" fill="#ff4da6"></circle>
+              </svg>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-soft border border-secondary/60 text-on-secondary-soft font-label text-label-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>제작 중
+                </span>
+                <span class="font-mono text-mono-sm text-on-surface-muted">3D/world.html</span>
+              </div>
+              <h3 class="font-title text-title-md text-on-surface-elevated">우리 집 3D — world</h3>
+              <p class="font-body text-body-sm text-on-surface-muted">십자선으로 가리켜 TV·전등·냉장고·세탁기를 켜고, 소파에 앉고, 낮/밤 전환.</p>
+            </div>
+            <a href="3D/world.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface-elevated border border-secondary/50 text-secondary font-label">
+              <span data-design-text-token="label-lg">작품 열기</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_outward</span>
+            </a>
+          </article>
+        </div>
+
+        <!-- Practice Works (4 items) -->
+        <div class="flex flex-col gap-3 pt-2">
+          <h3 class="font-headline text-title-md text-on-surface">연습작 모음</h3>
+          <div class="grid grid-cols-1 gap-3">
+            <a href="Project/day1/rpg.html" class="rounded-md bg-surface-container/75 border border-outline p-4 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-body-md font-bold text-on-surface">산타의 선물 대작전 RPG</span>
+                <span class="font-label text-label-sm text-on-surface-muted">연습작</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-muted">산타가 되어 선물을 나르는 미니 RPG</p>
+            </a>
+            <a href="Project/day1/christmas.html" class="rounded-md bg-surface-container/75 border border-outline p-4 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-body-md font-bold text-on-surface">우리집 크리스마스 트리 꾸미기</span>
+                <span class="font-label text-label-sm text-on-surface-muted">연습작</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-muted">장식을 끌어다 트리를 꾸미고 이메일로 보내기</p>
+            </a>
+            <a href="Project/day1/index.html" class="rounded-md bg-surface-container/75 border border-outline p-4 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-body-md font-bold text-on-surface">한강공원 러닝 3D</span>
+                <span class="font-label text-label-sm text-on-surface-muted">연습작</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-muted">한강공원을 3D로 달리는 첫 3D 실습</p>
+            </a>
+            <a href="3D/eunhwa_world.html" class="rounded-md bg-surface-container/75 border border-outline p-4 flex flex-col gap-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-title text-body-md font-bold text-on-surface">우리 집 3D — eunhwa world</span>
+                <span class="font-label text-label-sm text-on-surface-muted">제작 중</span>
+              </div>
+              <p class="font-body text-body-sm text-on-surface-muted">같은 집을 가로·세로 2배로 넓힌 버전</p>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 방명록 (Stacked on Mobile) -->
+    <section id="guestbook" class="py-12">
+      <div class="w-full px-5 flex flex-col gap-6">
+        <header class="flex flex-col gap-1.5">
+          <h2 class="font-headline text-headline-lg-mobile text-on-surface-elevated">방명록</h2>
+          <p class="font-body text-body-sm text-on-surface-muted">작품을 둘러본 소감이나 응원을 자유롭게 남겨 주세요.</p>
+        </header>
+
+        <form class="rounded-lg bg-surface-container border border-outline-strong/60 p-5 flex flex-col gap-4">
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-sm text-on-surface">닉네임 (최대 20자)</span>
+            <input type="text" maxlength="20" placeholder="이름 또는 닉네임" class="neon-input w-full px-3.5 py-2.5 rounded bg-surface border border-outline-strong text-on-surface placeholder:text-on-surface-muted/60 font-body text-body-md">
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-label-sm text-on-surface">소감 (최대 300자)</span>
+              <span class="font-mono text-mono-sm text-on-surface-muted">0 / 300</span>
+            </div>
+            <textarea rows="3" maxlength="300" placeholder="어떤 작품이 가장 재미있었나요?" class="neon-input w-full px-3.5 py-2.5 rounded bg-surface border border-outline-strong text-on-surface placeholder:text-on-surface-muted/60 font-body text-body-md resize-none"></textarea>
+          </label>
+          <button type="button" class="neon-btn-primary w-full inline-flex items-center justify-center px-6 py-3 rounded bg-primary text-on-primary font-label">
+            <span data-design-text-token="label-lg">남기기</span>
+          </button>
+        </form>
+
+        <!-- Empty State Preview on Mobile -->
+        <div class="rounded-lg bg-surface-container/60 border border-dashed border-secondary/35 p-8 flex flex-col items-center text-center gap-2.5">
+          <div class="w-10 h-10 rounded-full bg-secondary-soft/60 border border-secondary/40 flex items-center justify-center text-secondary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">forum</span>
+          </div>
+          <p class="font-title text-body-lg font-bold text-on-surface-elevated">아직 남긴 글이 없어요</p>
+          <p class="font-body text-body-sm text-on-surface-muted">첫 번째 발자국을 남겨 보세요!</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-outline/80 py-6">
+    <div class="w-full px-5 text-center">
+      <p class="font-body text-body-sm text-on-surface-muted">© 2026 [이름] · 오늘도 한 가지씩 만들어 보는 중</p>
+    </div>
+  </footer>
+
+
+</body></html>
