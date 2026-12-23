@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎄 우리집 크리스마스 트리 꾸미기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg1: #0b1d33; --bg2: #16385a;
+    --line: rgba(255,255,255,.18);
+    --text: #f6f1e7; --gold: #f2c14e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Gowun Dodum', sans-serif; color: var(--text);
+    background: radial-gradient(ellipse at top, var(--bg2), var(--bg1) 70%);
+    overflow: hidden; display: flex; flex-direction: column;
+    transition: background 1s; user-select: none; -webkit-user-select: none;
+  }
+  body.night { background: radial-gradient(ellipse at top, #0a1430, #020409 75%); }
+  #fx { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+
+  /* ---------- 상단 ---------- */
+  header {
+    position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 12px 22px; flex-wrap: wrap;
+  }
+  header h1 { font-family: 'Nanum Pen Script', cursive; font-weight: 400; font-size: 2.3rem; }
+  header h1 span { color: var(--gold); text-shadow: 0 0 14px rgba(242,193,78,.6); }
+  .tools { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    font: inherit; font-size: .85rem; padding: 8px 13px; border-radius: 999px; cursor: pointer;
+    background: rgba(255,255,255,.1); color: var(--text); border: 1px solid var(--line);
+  }
+  .btn:hover { background: rgba(255,255,255,.2); }
+  .btn.on { background: var(--gold); color: #3a2600; border-color: var(--gold); }
+
+  /* ---------- 가운데 ---------- */
+  main { position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 28px; padding: 0 20px; }
+
+  .checklist {
+    width: 210px; background: rgba(255,255,255,.07); border: 1px solid var(--line);
+    border-radius: 16px; padding: 16px; backdrop-filter: blur(6px);
+  }
+  .checklist h2 { font-size: 1rem; color: var(--gold); margin-bottom: 10px; }
+  .checklist li { list-style: none; padding: 6px 0; font-size: .9rem; display: flex; gap: 8px; align-items: center; opacity: .65; transition: opacity .3s; }
+  .checklist li.done { opacity: 1; }
+  .checklist li .box { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--line); display: grid; place-items: center; font-size: .75rem; flex-shrink: 0; }
+  .checklist li.done .box { background: #3fbf6f; border-color: #3fbf6f; }
+  .checklist li.done .box::after { content: '✓'; color: #fff; }
+  .meter { height: 8px; border-radius: 99px; background: rgba(255,255,255,.12); margin-top: 12px; overflow: hidden; }
+  .meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #e0453f, var(--gold), #3fbf6f); transition: width .4s; }
+  .checklist .pct { font-size: .8rem; opacity: .7; margin-top: 6px; text-align: right; }
+  @media (max-width: 860px) { .checklist { display: none; } }
+
+  .scene {
+    position: relative; height: 100%; max-height: 920px; aspect-ratio: 3 / 4; max-width: 94vw;
+  }
+  .scene svg.tree { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .scene .floor { position: absolute; left: -10%; right: -10%; bottom: 0; height: 9%; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,255,255,.35), rgba(255,255,255,0) 70%); }
+
+  .bulb .glass { opacity: .4; transition: opacity .3s; }
+  .lights-on .bulb .glass { opacity: 1; filter: url(#glow); animation: twinkle 1.4s infinite ease-in-out; }
+  .lights-on .bulb:nth-child(3n+1) .glass { animation-delay: .45s; }
+  .lights-on .bulb:nth-child(3n+2) .glass { animation-delay: .9s; }
+  @keyframes twinkle { 0%,100% { opacity: .5; } 50% { opacity: 1; } }
+  .wire { opacity: .6; }
+  #halo { opacity: .25; transition: opacity .8s; }
+  .lights-on #halo { opacity: .8; }
+  #rays { opacity: 0; transition: opacity .8s; }
+  .lights-on #rays { opacity: .35; }
+  #rays g { transform-origin: 150px 30px; animation: spin 30s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spark { transform-box: fill-box; transform-origin: center; animation: spark 3s infinite ease-in-out; }
+  @keyframes spark { 0%,100% { opacity: 0; transform: scale(.2) rotate(0deg); } 50% { opacity: 1; transform: scale(1) rotate(45deg); } }
+  .lights-on .spark { filter: url(#glow); }
+
+  /* ---------- 장식 아이템 ---------- */
+  .item {
+    position: absolute; transform: translate(-50%, -50%); cursor: grab; touch-action: none;
+    filter: drop-shadow(0 4px 4px rgba(0,0,0,.35)); transition: filter .15s;
+  }
+  .item svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .item .emo { display: block; width: 100%; text-align: center; line-height: 1; }
+  .item.dragging { cursor: grabbing; filter: drop-shadow(0 10px 10px rgba(0,0,0,.45)) brightness(1.1); z-index: 50; }
+  .item.ornament { transform-origin: 50% 0; }
+  .scene .item.hanging { animation: sway 3s ease-in-out infinite; }
+  @keyframes sway { 0%,100% { transform: translate(-50%,-50%) rotate(-4deg); } 50% { transform: translate(-50%,-50%) rotate(4deg); } }
+  .scene .item.pop { animation: pop .35s ease; }
+  @keyframes pop { 0% { transform: translate(-50%,-50%) scale(.4); } 70% { transform: translate(-50%,-50%) scale(1.15); } }
+  .night .scene .star-item { filter: drop-shadow(0 0 14px #ffe680) drop-shadow(0 0 4px #fff3b0); }
+
+  #dragLayer { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
+  #dragLayer .item { position: fixed; }
+
+  /* ---------- 하단 아이템 상자 ---------- */
+  footer { position: relative; z-index: 3; padding: 10px 14px 14px; }
+  .tray {
+    max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(180deg, #7a3e1d, #5a2c13); border: 3px solid #a2643a;
+    border-radius: 18px; padding: 10px 12px; box-shadow: 0 -6px 24px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.15);
+  }
+  .tray-label { writing-mode: vertical-rl; font-size: .8rem; opacity: .8; letter-spacing: 2px; }
+  .tray-items { flex: 1; display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px; scrollbar-width: thin; }
+  .slot {
+    flex: 0 0 auto; width: 66px; height: 74px; border-radius: 12px; background: rgba(0,0,0,.22);
+    border: 1px solid rgba(255,255,255,.12); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: grab; touch-action: none; transition: transform .15s, background .15s;
+  }
+  .slot:hover { transform: translateY(-4px); background: rgba(255,255,255,.12); }
+  .slot .pic { width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+  .slot .pic svg { width: 100%; height: 100%; overflow: visible; }
+  .slot .pic .emo { font-size: 32px; line-height: 1; }
+  .slot span { font-size: .7rem; margin-top: 4px; opacity: .85; pointer-events: none; }
+  .trash {
+    flex: 0 0 auto; width: 66px; height: 74px; border-radius: 12px; border: 2px dashed rgba(255,255,255,.35);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 1.6rem; transition: all .15s;
+  }
+  .trash span { font-size: .7rem; opacity: .8; }
+  .trash.hot { background: rgba(224,69,63,.5); border-color: #ff8a80; transform: scale(1.08); }
+
+  .hint { text-align: center; font-size: .78rem; opacity: .6; margin-top: 6px; }
+
+  /* ---------- 완성 배너 ---------- */
+  .banner {
+    position: fixed; left: 50%; top: 18%; transform: translate(-50%, -30px) scale(.9); opacity: 0; pointer-events: none;
+    z-index: 120; text-align: center; transition: all .5s cubic-bezier(.2,1.4,.4,1);
+  }
+  .banner.show { opacity: 1; transform: translate(-50%, 0) scale(1); pointer-events: auto; }
+  .banner .inner {
+    background: rgba(20,38,63,.92); border: 2px solid var(--gold); border-radius: 20px; padding: 18px 30px;
+    box-shadow: 0 0 40px rgba(242,193,78,.4);
+  }
+  .banner h2 { font-family: 'Nanum Pen Script', cursive; font-weight: 400; font-size: 3rem; color: var(--gold); }
+  .banner p { opacity: .85; margin: 2px 0 12px; }
+
+  /* ---------- 이메일 보내기 ---------- */
+  .btn.send { background: linear-gradient(135deg, #e0453f, #b3202a); border-color: #ff7b73; color: #fff; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; z-index: 140; padding: 16px; }
+  .modal.show { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 460px; background: #14263f; border: 1px solid var(--line); border-radius: 18px;
+    padding: 22px; animation: rise .3s ease; user-select: text; -webkit-user-select: text;
+  }
+  @keyframes rise { from { transform: translateY(20px); opacity: 0; } }
+  .modal-box h3 { font-size: 1.3rem; margin-bottom: 4px; }
+  .modal-box .sub { font-size: .85rem; opacity: .7; margin-bottom: 14px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: .85rem; opacity: .85; margin-bottom: 5px; }
+  .field input, .field textarea {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line);
+    background: rgba(0,0,0,.28); color: var(--text); font: inherit; font-size: .92rem;
+  }
+  .field textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
+  .field input:focus, .field textarea:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .field input.invalid { border-color: #ff6b63; outline-color: #ff6b63; }
+  .field .err { color: #ff8a80; font-size: .8rem; margin-top: 4px; min-height: 1em; }
+  .field .note { font-size: .76rem; opacity: .6; margin-top: 4px; }
+  .warn { font-size: .8rem; background: rgba(242,193,78,.15); border: 1px solid rgba(242,193,78,.4); border-radius: 10px; padding: 8px 10px; margin-bottom: 12px; line-height: 1.5; display: none; }
+  .warn.show { display: block; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 6px; }
+  .modal-actions .btn { flex: 1; border-radius: 12px; padding: 11px; font-size: .9rem; }
+
+  /* ---------- 받는 사람 화면 ---------- */
+  body.viewing footer, body.viewing .edit-only, body.viewing .checklist { display: none !important; }
+  body.viewing .scene .item { cursor: default; pointer-events: none; }
+  .letter {
+    display: none; width: 240px; background: #fffaf0; color: #5a1a14; border-radius: 6px; padding: 20px 18px;
+    box-shadow: 0 14px 30px rgba(0,0,0,.45); transform: rotate(-2deg); position: relative;
+  }
+  body.viewing .letter { display: block; }
+  .letter::before { content: '🎀'; position: absolute; top: -18px; left: 50%; transform: translateX(-50%); font-size: 1.8rem; }
+  .letter .from { font-family: 'Nanum Pen Script', cursive; font-size: 1.7rem; margin-bottom: 6px; }
+  .letter .msg { white-space: pre-wrap; word-break: keep-all; line-height: 1.6; font-size: .92rem; }
+  .letter .btn { margin-top: 14px; width: 100%; background: #b3202a; color: #fff; border: none; }
+  @media (max-width: 860px) {
+    main { flex-direction: column; }
+    body.viewing .letter { width: 92vw; transform: none; padding: 12px 14px; }
+    body.viewing .letter .msg { max-height: 20vh; overflow: auto; }
+  }
+
+  .toast { position: fixed; top: 76px; left: 50%; transform: translate(-50%, -20px); opacity: 0; background: #fff; color: #222; padding: 8px 18px; border-radius: 999px; z-index: 130; transition: all .3s; font-size: .88rem; pointer-events: none; }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<header>
+  <h1>🎄 <span>우리집 트리</span> 꾸미기</h1>
+  <div class="tools">
+    <button class="btn edit-only" id="lightsBtn">💡 전구 켜기</button>
+    <button class="btn" id="nightBtn">🌙 방 불 끄기</button>
+    <button class="btn edit-only" id="autoBtn">✨ 자동 꾸미기</button>
+    <button class="btn" id="musicBtn">🔔 징글벨</button>
+    <button class="btn edit-only" id="resetBtn">🧹 처음부터</button>
+    <button class="btn send edit-only" id="mailBtn">💌 이메일로 보내기</button>
+  </div>
+</header>
+
+<main>
+  <aside class="checklist">
+    <h2>🎯 트리 완성하기</h2>
+    <ul>
+      <li id="ckStar"><div class="box"></div>꼭대기에 별 달기</li>
+      <li id="ckOrn"><div class="box"></div><span>장식 8개 달기 (<b id="ornCount">0</b>/8)</span></li>
+      <li id="ckLights"><div class="box"></div>전구 켜기</li>
+      <li id="ckGift"><div class="box"></div>트리 아래 선물 놓기</li>
+    </ul>
+    <div class="meter"><i id="meter"></i></div>
+    <div class="pct" id="pct">0%</div>
+  </aside>
+
+  <div class="scene" id="scene">
+    <div class="floor"></div>
+    <svg class="tree" id="treeSvg" viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fa362"/><stop offset=".55" stop-color="#1a7a43"/><stop offset="1" stop-color="#0d5129"/></linearGradient>
+        <radialGradient id="shine" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#9dffbf" stop-opacity=".35"/><stop offset=".6" stop-color="#9dffbf" stop-opacity="0"/></radialGradient>
+        <radialGradient id="haloG"><stop offset="0" stop-color="#ffe08a" stop-opacity=".55"/><stop offset=".5" stop-color="#ffb347" stop-opacity=".18"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+        <linearGradient id="trunk" x1="0" x2="1"><stop offset="0" stop-color="#8a5530"/><stop offset="1" stop-color="#4f2e15"/></linearGradient>
+        <linearGradient id="pot" x1="0" x2="1"><stop offset="0" stop-color="#e0453f"/><stop offset=".5" stop-color="#b3202a"/><stop offset="1" stop-color="#7a1018"/></linearGradient>
+        <linearGradient id="goldG" x1="0" x2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#b8851a"/></linearGradient>
+        <filter id="glow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <!-- 뒤쪽 빛 번짐 -->
+      <ellipse id="halo" cx="150" cy="200" rx="175" ry="215" fill="url(#haloG)"/>
+      <g id="rays"></g>
+      <!-- 기둥 + 화분 -->
+      <rect x="136" y="336" width="28" height="26" fill="url(#trunk)"/>
+      <path d="M108 362 H192 L182 398 H118 Z" fill="url(#pot)"/>
+      <rect x="102" y="356" width="96" height="12" rx="4" fill="url(#pot)" stroke="#f2c14e" stroke-width="1.5"/>
+      <rect x="112" y="378" width="76" height="6" fill="url(#goldG)"/>
+      <path d="M150 381 L136 372 Q132 381 136 390 Z M150 381 L164 372 Q168 381 164 390 Z" fill="url(#goldG)"/>
+      <circle cx="150" cy="381" r="4" fill="#f2c14e"/>
+      <!-- 나무 (스크립트가 그림) -->
+      <g id="treeBody"></g>
+      <g id="tinsel"></g>
+      <g id="lights"></g>
+      <g id="sparkles"></g>
+    </svg>
+    <div id="placed"></div>
+  </div>
+
+  <aside class="letter" id="letter">
+    <div class="from" id="letterFrom"></div>
+    <div class="msg" id="letterMsg"></div>
+    <button class="btn" id="makeMine">🎄 나도 트리 꾸미기</button>
+  </aside>
+</main>
+
+<footer>
+  <div class="tray">
+    <div class="tray-label">장식 상자</div>
+    <div class="tray-items" id="trayItems"></div>
+    <div class="trash" id="trash">🗑️<span>버리기</span></div>
+  </div>
+  <p class="hint">아래 장식을 끌어다 트리에 달아보세요 · 달린 장식도 끌어서 옮길 수 있고, 상자 밖이나 휴지통으로 버리거나 더블클릭하면 떼어져요</p>
+</footer>
+
+<div id="dragLayer"></div>
+
+<div class="banner" id="banner">
+  <div class="inner">
+    <h2>🎄 트리 완성! 🎄</h2>
+    <p>메리 크리스마스! 정말 멋진 트리예요 ✨</p>
+    <button class="btn" id="bannerClose">계속 꾸미기</button>
+  </div>
+</div>
+<div class="modal" id="mailModal">
+  <form class="modal-box" id="mailForm" novalidate>
+    <h3>💌 트리를 이메일로 보내기</h3>
+    <p class="sub">꾸민 트리를 볼 수 있는 링크를 메일에 담아 보내요.</p>
+    <div class="warn" id="fileWarn">
+      ⚠️ 지금 이 페이지는 내 컴퓨터의 파일(<code>file://</code>)로 열려 있어서, 메일 속 링크를 받는 사람이 열 수 없어요.
+      웹에 올린 주소로 페이지를 열고 보내야 받는 사람도 트리를 볼 수 있어요.
+    </div>
+    <div class="field">
+      <label for="mailTo">받는 사람 이메일 *</label>
+      <input id="mailTo" type="email" placeholder="friend@example.com" autocomplete="email" multiple>
+      <div class="note">여러 명에게 보내려면 쉼표(,)로 구분하세요.</div>
+      <div class="err" id="mailErr"></div>
+    </div>
+    <div class="field">
+      <label for="mailFrom">보내는 사람 이름</label>
+      <input id="mailFrom" maxlength="30" placeholder="예: 산타">
+    </div>
+    <div class="field">
+      <label for="mailMsg">메시지</label>
+      <textarea id="mailMsg" maxlength="300">내가 직접 꾸민 크리스마스 트리야! 🎄
+따뜻하고 행복한 크리스마스 보내 ❤️</textarea>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="mailCancel">취소</button>
+      <button type="button" class="btn" id="mailCopy">📋 내용 복사</button>
+      <button type="submit" class="btn send">✉️ 메일 쓰기</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   장식 아이템 정의
+   kind: ornament(트리에 다는 것) / star / gift(바닥에 두는 것)
+   size: 장면 너비 대비 %
+   ========================================================= */
+const ball = (c1, c2) => `<svg viewBox="0 0 40 46">
+  <rect x="16" y="1" width="8" height="7" rx="1.5" fill="#d9b45a"/><circle cx="20" cy="2" r="2.5" fill="none" stroke="#d9b45a" stroke-width="1.5"/>
+  <circle cx="20" cy="26" r="17" fill="${c1}"/>
+  <path d="M4 24 Q20 32 36 24" stroke="${c2}" stroke-width="3" fill="none"/>
+  <ellipse cx="13" cy="19" rx="5" ry="3.5" fill="#fff" opacity=".5" transform="rotate(-30 13 19)"/></svg>`;
+
+const ITEMS = {
+  red:    { name: '빨간 공',   kind: 'ornament', size: 9,  svg: ball('#d8262e', '#ffd84d') },
+  gold:   { name: '금색 공',   kind: 'ornament', size: 9,  svg: ball('#e8b530', '#fff2b0') },
+  blue:   { name: '파란 공',   kind: 'ornament', size: 9,  svg: ball('#2d6fd6', '#bfe0ff') },
+  silver: { name: '은색 공',   kind: 'ornament', size: 9,  svg: ball('#b9c3cf', '#ffffff') },
+  purple: { name: '보라 공',   kind: 'ornament', size: 9,  svg: ball('#8a3ad1', '#f0c8ff') },
+  candy:  { name: '지팡이 사탕', kind: 'ornament', size: 8, svg: `<svg viewBox="0 0 30 50">
+      <path d="M22 48 V16 A8 8 0 0 0 6 16 V20" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M22 48 V16 A8 8 0 0 0 6 16 V20" stroke="#d8262e" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="4 4"/></svg>` },
+  bell:   { name: '종',       kind: 'ornament', size: 10, svg: `<svg viewBox="0 0 40 44">
+      <path d="M20 4 C9 4 8 18 7 28 L3 34 H37 L33 28 C32 18 31 4 20 4 Z" fill="#e8b530"/>
+      <path d="M12 12 Q14 8 18 7" stroke="#fff6c8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <circle cx="20" cy="37" r="4" fill="#b8851a"/>
+      <path d="M12 2 Q20 8 28 2 Q24 8 20 6 Q16 8 12 2" fill="#d8262e"/></svg>` },
+  bow:    { name: '리본',     kind: 'ornament', size: 10, svg: `<svg viewBox="0 0 46 40">
+      <path d="M23 16 L4 6 Q0 16 4 26 Z" fill="#d8262e"/><path d="M23 16 L42 6 Q46 16 42 26 Z" fill="#d8262e"/>
+      <path d="M21 18 L12 38 L17 36 L20 40 L23 20 Z M25 18 L34 38 L29 36 L26 40 L23 20 Z" fill="#b3202a"/>
+      <rect x="18" y="11" width="10" height="10" rx="3" fill="#ff4d4d"/></svg>` },
+  flake:  { name: '눈꽃',     kind: 'ornament', size: 9,  svg: `<svg viewBox="-20 -20 40 40"><g stroke="#e8f6ff" stroke-width="2.6" stroke-linecap="round">
+      ${[0,60,120].map(a => `<g transform="rotate(${a})"><line x1="0" y1="-17" x2="0" y2="17"/><path d="M-5 -12 L0 -8 L5 -12 M-5 12 L0 8 L5 12" fill="none"/></g>`).join('')}</g></svg>` },
+  ginger: { name: '진저쿠키', kind: 'ornament', size: 10, emoji: '🍪' },
+  sock:   { name: '양말',     kind: 'ornament', size: 10, emoji: '🧦' },
+  snowman:{ name: '눈사람',   kind: 'ornament', size: 10, emoji: '⛄' },
+  deer:   { name: '루돌프',   kind: 'ornament', size: 10, emoji: '🦌' },
+  santa:  { name: '산타',     kind: 'ornament', size: 10, emoji: '🎅' },
+  star:   { name: '별',       kind: 'star',     size: 18, svg: `<svg viewBox="-25 -25 50 50">
+      <polygon points="0,-23 6.5,-8 23,-7 10.5,4 14,21 0,12 -14,21 -10.5,4 -23,-7 -6.5,-8" fill="#ffd84d" stroke="#e8a810" stroke-width="2" stroke-linejoin="round"/>
+      <polygon points="0,-14 3.5,-5 13,-4.5 6,2 8,12 0,7 -8,12 -6,2 -13,-4.5 -3.5,-5" fill="#fff3a8"/></svg>` },
+  gift1:  { name: '빨간 선물', kind: 'gift', size: 15, svg: gift('#d8262e', '#ffd84d') },
+  gift2:  { name: '초록 선물', kind: 'gift', size: 13, svg: gift('#1f8a4c', '#ffffff') },
+  gift3:  { name: '파란 선물', kind: 'gift', size: 14, svg: gift('#2d6fd6', '#ff6b9a') },
+  bear:   { name: '곰인형',   kind: 'gift', size: 13, emoji: '🧸' },
+};
+function gift(box, rib) {
+  return `<svg viewBox="0 0 50 50">
+    <rect x="5" y="18" width="40" height="30" rx="2" fill="${box}"/>
+    <rect x="2" y="12" width="46" height="9" rx="2" fill="${box}" stroke="rgba(0,0,0,.15)"/>
+    <rect x="21" y="12" width="8" height="36" fill="${rib}"/>
+    <path d="M25 12 C14 0 6 8 13 12 Z M25 12 C36 0 44 8 37 12 Z" fill="${rib}"/></svg>`;
+}
+
+/* =========================================================
+   상태
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const scene = $('scene'), placedEl = $('placed');
+const SAVE_KEY = 'xmas-tree-v1';
+let state = { items: [], lights: false, night: false };
+let celebrated = false;
+let viewing = false;          // 받은 트리를 보는 중이면 true (편집·저장 안 함)
+
+function save() { if (!viewing) localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s && Array.isArray(s.items)) state = s; } catch {}
+}
+
+/* 트리 영역 판정 (viewBox 300x400 기준 삼각형 3개) */
+const TIERS = [[[150,30],[86,132],[214,132]], [[150,80],[60,202],[240,202]], [[150,140],[36,274],[264,274]], [[150,205],[10,347],[290,347]]];
+function inTri(p, [a, b, c]) {
+  const s = (p1, p2, p3) => (p1[0]-p3[0])*(p2[1]-p3[1]) - (p2[0]-p3[0])*(p1[1]-p3[1]);
+  const d1 = s(p, a, b), d2 = s(p, b, c), d3 = s(p, c, a);
+  return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+}
+const onTree = it => TIERS.some(t => inTri([it.x * 3, it.y * 4], t));
+const STAR_SPOT = { x: 50, y: 7 };
+const starOnTop = it => Math.hypot(it.x - STAR_SPOT.x, (it.y - STAR_SPOT.y) * 4 / 3) < 6;
+const underTree = it => it.y > 78 && it.x > 5 && it.x < 95;
+
+/* =========================================================
+   그리기
+   ========================================================= */
+function itemHTML(def) {
+  return def.svg || `<span class="emo">${def.emoji}</span>`;
+}
+
+function makeItemEl(def) {
+  const el = document.createElement('div');
+  el.className = 'item' + (def.kind === 'star' ? ' star-item' : '');
+  el.innerHTML = itemHTML(def);
+  return el;
+}
+
+function sizeItem(el, def, basePx) {
+  const w = basePx * def.size / 100;
+  el.style.width = w + 'px';
+  el.style.height = w + 'px';
+  const emo = el.querySelector('.emo');
+  if (emo) { emo.style.fontSize = (w * .9) + 'px'; el.style.height = 'auto'; }
+}
+
+function render(popId) {
+  placedEl.innerHTML = '';
+  const W = scene.clientWidth;
+  // 아래쪽에 있는 것이 앞에 보이도록 y 순 정렬
+  [...state.items].sort((a, b) => a.y - b.y).forEach(it => {
+    const def = ITEMS[it.type]; if (!def) return;
+    const el = makeItemEl(def);
+    sizeItem(el, def, W);
+    el.style.left = it.x + '%';
+    el.style.top = it.y + '%';
+    if (def.kind === 'ornament' && onTree(it)) {
+      el.classList.add('hanging');
+      el.style.animationDelay = (-(it.id % 30) / 10) + 's';
+    }
+    if (it.id === popId) {
+      el.classList.add('pop');
+      el.addEventListener('animationend', () => el.classList.remove('pop'), { once: true });
+    }
+    el.dataset.id = it.id;
+    if (!viewing) {
+      el.addEventListener('pointerdown', e => startDrag(e, it.type, it));
+      el.addEventListener('dblclick', () => removeItem(it.id));
+    }
+    placedEl.appendChild(el);
+  });
+  updateProgress();
+}
+
+/* =========================================================
+   트리 그리기: 4단 가지, 눈 쌓인 끝, 금색 반짝이 줄, 전구, 반짝임
+   ========================================================= */
+// [꼭대기 y, 밑단 y, 밑단 반폭] — 아래 단부터 그려야 위 단이 앞에 온다
+const TIER_DEF = [[205, 345, 140], [140, 272, 114], [80, 200, 90], [30, 130, 64]];
+const f1 = n => n.toFixed(1);
+
+function tierShape(ay, by, hw) {
+  const steps = 5, left = [], right = [];
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps, y = ay + (by - ay) * t, x = hw * t;
+    left.push([150 - x, y]); right.push([150 + x, y]);              // 가지 끝 (바깥)
+    if (i < steps) {                                                  // 가지 사이 홈 (안쪽)
+      const ti = (i + .3) / steps, yi = ay + (by - ay) * ti - 3, xi = hw * ti - 11;
+      left.push([150 - xi, yi]); right.push([150 + xi, yi]);
+    }
+  }
+  // 밑단: 아래로 볼록한 물결
+  const bumps = Math.max(4, Math.round(hw / 20)), w = hw * 2 / bumps;
+  let scallop = '';
+  for (let b = 0; b < bumps; b++) {
+    const x0 = 150 - hw + b * w;
+    scallop += ` Q${f1(x0 + w / 2)} ${f1(by + 14)} ${f1(x0 + w)} ${f1(by)}`;
+  }
+  // 눈 쌓인 가지 끝: 바깥 끝점(짝수 번째)마다 작은 눈덩이
+  const snow = left.concat(right).filter((_, i) => i % (2 * steps - 1) % 2 === 0);
+  const d = `M150 ${ay} ` + left.map(([x, y]) => `L${f1(x)} ${f1(y)}`).join(' ') + scallop + ' ' +
+            [...right].reverse().slice(1).map(([x, y]) => `L${f1(x)} ${f1(y)}`).join(' ') + ' Z';
+  return { d, scallop: `M${150 - hw} ${by}` + scallop, tips: snow };
+}
+
+function quadPoints(x0, y0, x1, y1, sag, step) {
+  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + sag * 2;
+  const len = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(len / step)), pts = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    pts.push([(1-t)*(1-t)*x0 + 2*(1-t)*t*mx + t*t*x1, (1-t)*(1-t)*y0 + 2*(1-t)*t*my + t*t*y1]);
+  }
+  return { pts, d: `M${x0} ${y0} Q${f1(mx)} ${f1(my)} ${x1} ${y1}` };
+}
+
+function buildTree() {
+  /* 1) 가지 */
+  let body = '';
+  TIER_DEF.forEach(([ay, by, hw], idx) => {
+    const s = tierShape(ay, by, hw);
+    body += `<path d="${s.d}" fill="#062e18" opacity=".55" transform="translate(0 7)"/>`;   // 그림자
+    body += `<path d="${s.d}" fill="url(#leaf)" stroke="#0b4524" stroke-width="1"/>`;
+    body += `<path d="${s.d}" fill="url(#shine)"/>`;
+    // 잎결
+    for (let k = 1; k <= 3; k++) {
+      const y = ay + (by - ay) * (k / 4 + .1), half = hw * (k / 4 + .1) * .7;
+      body += `<path d="M${f1(150 - half)} ${f1(y + 6)} Q${f1(150 - half/2)} ${f1(y - 4)} 150 ${f1(y + 2)} Q${f1(150 + half/2)} ${f1(y - 4)} ${f1(150 + half)} ${f1(y + 6)}" stroke="#0b4524" stroke-width="1.6" fill="none" opacity=".45"/>`;
+    }
+    // 눈
+    body += `<path d="${s.scallop}" stroke="#ffffff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-dasharray="14 9" opacity=".85" transform="translate(0 -1)"/>`;
+    s.tips.forEach(([x, y]) => body += `<ellipse cx="${f1(x)}" cy="${f1(y - 1)}" rx="4.5" ry="2.4" fill="#fff" opacity=".9"/>`);
+  });
+  $('treeBody').innerHTML = body;
+
+  /* 2) 금색 반짝이 줄 (구슬) */
+  const tinsel = [
+    [104, 108, 196, 122, 7], [80, 178, 222, 192, 9], [56, 250, 244, 262, 11], [34, 324, 266, 334, 12],
+  ];
+  let t = '';
+  tinsel.forEach(([x0, y0, x1, y1, sag]) => {
+    const q = quadPoints(x0, y0, x1, y1, sag, 4.2);
+    t += `<path d="${q.d}" stroke="#b8851a" stroke-width="1" fill="none" opacity=".6"/>`;
+    q.pts.forEach(([x, y], i) => t += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${i % 2 ? 1.8 : 2.4}" fill="url(#goldG)"/>`);
+  });
+  $('tinsel').innerHTML = t;
+
+  /* 3) 전구 줄 */
+  const strings = [
+    [120, 82, 182, 88, 6], [100, 148, 202, 140, 8], [84, 214, 218, 222, 10], [64, 290, 238, 282, 12], [116, 54, 166, 58, 4],
+  ];
+  const colors = ['#ff4d4d', '#ffd84d', '#4dff88', '#4dc3ff', '#ff8af0', '#ffffff'];
+  let L = '', k = 0;
+  strings.forEach(([x0, y0, x1, y1, sag]) => {
+    const q = quadPoints(x0, y0, x1, y1, sag, 13);
+    L += `<path class="wire" d="${q.d}" stroke="#123b22" stroke-width="1.3" fill="none"/>`;
+    q.pts.forEach(([x, y]) => {
+      const c = colors[k++ % colors.length];
+      L += `<g class="bulb"><rect x="${f1(x - 1.6)}" y="${f1(y)}" width="3.2" height="3" rx=".6" fill="#2c3b30"/>` +
+           `<ellipse class="glass" cx="${f1(x)}" cy="${f1(y + 6.5)}" rx="3.3" ry="4.4" fill="${c}"/></g>`;
+    });
+  });
+  $('lights').innerHTML = L;
+
+  /* 4) 반짝이는 별빛 */
+  let sp = '', made = 0, tries = 0;
+  while (made < 26 && tries++ < 600) {
+    const x = 20 + Math.random() * 260, y = 35 + Math.random() * 305;
+    if (!TIERS.some(tr => inTri([x, y], tr))) continue;
+    const r = 2.5 + Math.random() * 3.5;
+    sp += `<path class="spark" d="M${f1(x)} ${f1(y - r)} Q${f1(x)} ${f1(y)} ${f1(x + r)} ${f1(y)} Q${f1(x)} ${f1(y)} ${f1(x)} ${f1(y + r)} Q${f1(x)} ${f1(y)} ${f1(x - r)} ${f1(y)} Q${f1(x)} ${f1(y)} ${f1(x)} ${f1(y - r)} Z" fill="#fffbe0" style="animation-delay:${(-Math.random() * 3).toFixed(2)}s;animation-duration:${(2 + Math.random() * 2).toFixed(2)}s"/>`;
+    made++;
+  }
+  $('sparkles').innerHTML = sp;
+
+  /* 5) 꼭대기 빛줄기 */
+  let rays = '<g>';
+  for (let i = 0; i < 16; i++) {
+    const a = i / 16 * Math.PI * 2, a2 = a + .07, R = i % 2 ? 70 : 105;
+    rays += `<path d="M150 30 L${f1(150 + Math.cos(a) * R)} ${f1(30 + Math.sin(a) * R)} L${f1(150 + Math.cos(a2) * R)} ${f1(30 + Math.sin(a2) * R)} Z" fill="#fff3b0"/>`;
+  }
+  $('rays').innerHTML = rays + '</g>';
+}
+
+/* =========================================================
+   진행도 / 완성
+   ========================================================= */
+function updateProgress() {
+  const hasStar = state.items.some(it => ITEMS[it.type]?.kind === 'star' && starOnTop(it));
+  const orn = state.items.filter(it => ITEMS[it.type]?.kind === 'ornament' && onTree(it)).length;
+  const hasGift = state.items.some(it => ITEMS[it.type]?.kind === 'gift' && underTree(it));
+  const checks = [
+    ['ckStar', hasStar], ['ckOrn', orn >= 8], ['ckLights', state.lights], ['ckGift', hasGift],
+  ];
+  checks.forEach(([id, ok]) => $(id).classList.toggle('done', ok));
+  $('ornCount').textContent = Math.min(orn, 8);
+  const score = (hasStar ? 25 : 0) + Math.min(orn, 8) / 8 * 25 + (state.lights ? 25 : 0) + (hasGift ? 25 : 0);
+  $('meter').style.width = score + '%';
+  $('pct').textContent = Math.round(score) + '%';
+
+  if (viewing) return;
+  if (score >= 100 && !celebrated) {
+    celebrated = true;
+    setTimeout(() => { $('banner').classList.add('show'); fireworks(); }, 300);
+  } else if (score < 100) {
+    celebrated = false;
+  }
+}
+
+/* =========================================================
+   드래그 앤 드롭
+   ========================================================= */
+let drag = null;
+
+function startDrag(e, type, existing) {
+  e.preventDefault();
+  const def = ITEMS[type];
+  const ghost = makeItemEl(def);
+  ghost.classList.add('dragging');
+  sizeItem(ghost, def, scene.clientWidth);
+  $('dragLayer').appendChild(ghost);
+  if (existing) {
+    const orig = placedEl.querySelector(`[data-id="${existing.id}"]`);
+    if (orig) orig.style.visibility = 'hidden';
+  }
+  drag = { type, existing, ghost };
+  moveGhost(e);
+  addEventListener('pointermove', onMove);
+  addEventListener('pointerup', onUp);
+  addEventListener('pointercancel', onUp);
+}
+
+function moveGhost(e) {
+  drag.ghost.style.left = e.clientX + 'px';
+  drag.ghost.style.top = e.clientY + 'px';
+  $('trash').classList.toggle('hot', overEl($('trash'), e));
+}
+
+const overEl = (el, e) => {
+  const r = el.getBoundingClientRect();
+  return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+};
+
+function onMove(e) { if (drag) moveGhost(e); }
+
+function onUp(e) {
+  removeEventListener('pointermove', onMove);
+  removeEventListener('pointerup', onUp);
+  removeEventListener('pointercancel', onUp);
+  if (!drag) return;
+  const { type, existing, ghost } = drag;
+  ghost.remove();
+  $('trash').classList.remove('hot');
+  drag = null;
+
+  const r = scene.getBoundingClientRect();
+  const inScene = overEl(scene, e) && !overEl($('trash'), e);
+  if (!inScene) {
+    if (existing) { removeItem(existing.id); toast('장식을 상자에 다시 넣었어요'); }
+    return;
+  }
+  let x = (e.clientX - r.left) / r.width * 100;
+  let y = (e.clientY - r.top) / r.height * 100;
+  x = Math.max(3, Math.min(97, x)); y = Math.max(3, Math.min(97, y));
+
+  const def = ITEMS[type];
+  let it = existing;
+  if (def.kind === 'star') {
+    // 꼭대기 근처면 자동으로 딱 맞춤
+    if (Math.hypot(x - STAR_SPOT.x, (y - STAR_SPOT.y) * 4/3) < 14) { x = STAR_SPOT.x; y = STAR_SPOT.y; }
+    // 별은 하나만
+    state.items = state.items.filter(o => ITEMS[o.type].kind !== 'star' || o === existing);
+  }
+  if (it) { it.x = x; it.y = y; }
+  else { it = { id: Date.now() % 1e9 + Math.floor(Math.random()*1000), type, x, y }; state.items.push(it); }
+
+  if (def.kind === 'ornament' && !onTree(it)) toast('트리 위에 올려야 장식으로 걸려요 🎄');
+  if (def.kind === 'star' && starOnTop(it)) sparkle(e.clientX, e.clientY, 30);
+  else sparkle(e.clientX, e.clientY, 10);
+  chime(def.kind);
+  save();
+  render(it.id);
+}
+
+function removeItem(id) {
+  state.items = state.items.filter(it => it.id !== id);
+  save(); render();
+}
+
+/* 장식 상자 채우기 */
+Object.entries(ITEMS).forEach(([type, def]) => {
+  const slot = document.createElement('div');
+  slot.className = 'slot';
+  slot.title = def.name;
+  slot.innerHTML = `<div class="pic">${itemHTML(def)}</div><span>${def.name}</span>`;
+  slot.addEventListener('pointerdown', e => startDrag(e, type, null));
+  $('trayItems').appendChild(slot);
+});
+
+/* =========================================================
+   버튼들
+   ========================================================= */
+function applyToggles() {
+  $('treeSvg').classList.toggle('lights-on', state.lights);
+  $('lightsBtn').classList.toggle('on', state.lights);
+  $('lightsBtn').textContent = state.lights ? '💡 전구 끄기' : '💡 전구 켜기';
+  document.body.classList.toggle('night', state.night);
+  $('nightBtn').classList.toggle('on', state.night);
+  $('nightBtn').textContent = state.night ? '☀️ 방 불 켜기' : '🌙 방 불 끄기';
+}
+$('lightsBtn').onclick = () => { state.lights = !state.lights; applyToggles(); save(); updateProgress(); chime('star'); };
+$('nightBtn').onclick = () => { state.night = !state.night; applyToggles(); save(); };
+$('resetBtn').onclick = () => {
+  if (state.items.length && !confirm('트리에 달린 장식을 모두 뗄까요?')) return;
+  state = { items: [], lights: false, night: state.night };
+  applyToggles(); save(); render();
+};
+$('autoBtn').onclick = () => {
+  const orns = Object.keys(ITEMS).filter(k => ITEMS[k].kind === 'ornament');
+  const gifts = Object.keys(ITEMS).filter(k => ITEMS[k].kind === 'gift');
+  state.items = state.items.filter(it => ITEMS[it.type].kind !== 'star');
+  state.items.push({ id: 1, type: 'star', ...STAR_SPOT });
+  let n = 0, tries = 0;
+  while (n < 20 && tries++ < 800) {
+    const it = { id: 100 + n, type: orns[Math.floor(Math.random()*orns.length)], x: 6 + Math.random()*88, y: 16 + Math.random()*68 };
+    if (!onTree(it)) continue;
+    if (state.items.some(o => Math.hypot(o.x - it.x, o.y - it.y) < 9)) continue;
+    it.id = Date.now() % 1e9 + n; state.items.push(it); n++;
+  }
+  [[20, 92], [33, 94], [67, 94], [80, 92]].forEach(([x, y], i) =>
+    state.items.push({ id: Date.now() % 1e9 + 500 + i, type: gifts[i % gifts.length], x, y }));
+  state.lights = true;
+  applyToggles(); save(); render();
+};
+$('bannerClose').onclick = () => $('banner').classList.remove('show');
+
+/* =========================================================
+   효과: 눈, 반짝이, 불꽃놀이
+   ========================================================= */
+const cvs = $('fx'), ctx = cvs.getContext('2d');
+let flakes = [], parts = [];
+function resize() {
+  cvs.width = innerWidth; cvs.height = innerHeight;
+  flakes = Array.from({ length: Math.min(160, innerWidth / 8) }, () => ({
+    x: Math.random()*cvs.width, y: Math.random()*cvs.height, r: .8 + Math.random()*2.4, v: .3 + Math.random(), w: Math.random()*6,
+  }));
+  render();
+}
+function sparkle(x, y, n) {
+  const cs = ['#ffd84d', '#ffffff', '#ff8af0', '#4dc3ff'];
+  for (let i = 0; i < n; i++) {
+    const a = Math.random()*Math.PI*2, s = 1 + Math.random()*3;
+    parts.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, g: .03, life: 40 + Math.random()*20, c: cs[i % cs.length], sz: 3 });
+  }
+}
+function fireworks() {
+  const cs = ['#ff4d4d', '#ffd84d', '#4dff88', '#4dc3ff', '#ff8af0', '#ffffff'];
+  for (let k = 0; k < 6; k++) setTimeout(() => {
+    const cx = innerWidth * (.15 + Math.random()*.7), cy = innerHeight * (.15 + Math.random()*.35);
+    for (let i = 0; i < 70; i++) {
+      const a = Math.random()*Math.PI*2, s = 1.5 + Math.random()*5;
+      parts.push({ x: cx, y: cy, vx: Math.cos(a)*s, vy: Math.sin(a)*s, g: .08, life: 70 + Math.random()*40, c: cs[k % cs.length], sz: 3.5 });
+    }
+  }, k * 350);
+}
+function tick() {
+  ctx.clearRect(0, 0, cvs.width, cvs.height);
+  ctx.fillStyle = 'rgba(255,255,255,.8)';
+  flakes.forEach(f => {
+    f.y += f.v; f.w += .01; f.x += Math.sin(f.w) * .4;
+    if (f.y > cvs.height) { f.y = -4; f.x = Math.random()*cvs.width; }
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI*2); ctx.fill();
+  });
+  parts = parts.filter(p => p.life-- > 0);
+  parts.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= .98;
+    ctx.globalAlpha = Math.min(1, p.life / 30);
+    ctx.fillStyle = p.c;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.sz / 2, 0, Math.PI*2); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(tick);
+}
+
+/* =========================================================
+   소리 (Web Audio, 파일 없이)
+   ========================================================= */
+let actx = null;
+function ac() { return actx || (actx = new (window.AudioContext || window.webkitAudioContext)()); }
+function tone(f, t, d, vol = .15, type = 'sine') {
+  const a = ac(), o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01);
+  g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + d);
+}
+function chime(kind) {
+  const t = ac().currentTime;
+  if (kind === 'star') [1046, 1318, 1568, 2093].forEach((f, i) => tone(f, t + i*.07, .5, .08));
+  else if (kind === 'gift') tone(392, t, .25, .15, 'triangle');
+  else { tone(1568 + Math.random()*400, t, .4, .08); tone(2349, t + .05, .3, .04); }
+}
+const N = { E: 659.25, G: 783.99, C: 523.25, D: 587.33, F: 698.46 };
+const SONG = [['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],
+  ['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5],['E',1],['D',1],['D',1],['E',1],['D',2],['G',2]];
+let musicTimer = null;
+function playSong() {
+  const beat = .28; let t = ac().currentTime + .05;
+  SONG.forEach(([n, d]) => { tone(N[n], t, d*beat*.95, .14, 'triangle'); t += d*beat; });
+  return (t - ac().currentTime) * 1000 + 600;
+}
+$('musicBtn').onclick = () => {
+  if (musicTimer) { clearTimeout(musicTimer); musicTimer = null; actx.close(); actx = null; }
+  else { const loop = () => { musicTimer = setTimeout(loop, playSong()); }; loop(); }
+  $('musicBtn').classList.toggle('on', !!musicTimer);
+  $('musicBtn').textContent = musicTimer ? '🔕 음악 끄기' : '🔔 징글벨';
+};
+
+/* =========================================================
+   이메일로 보내기
+   트리 상태를 링크(#tree=...)에 담고, mailto:로 메일 앱을 연다
+   ========================================================= */
+const EMAIL_RE = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/;
+
+function encodeTree(from, msg) {
+  const o = {
+    i: state.items.map(it => [it.type, Math.round(it.x * 10) / 10, Math.round(it.y * 10) / 10]),
+    l: state.lights ? 1 : 0, n: state.night ? 1 : 0, f: from, m: msg,
+  };
+  const bytes = new TextEncoder().encode(JSON.stringify(o));
+  let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function decodeTree(str) {
+  const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
+  const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+  const items = (Array.isArray(o.i) ? o.i : []).slice(0, 200)
+    .filter(([t]) => ITEMS[t])
+    .map(([type, x, y], k) => ({ id: k + 1, type, x: Math.max(0, Math.min(100, +x || 0)), y: Math.max(0, Math.min(100, +y || 0)) }));
+  return { state: { items, lights: !!o.l, night: !!o.n }, from: String(o.f || '').slice(0, 30), msg: String(o.m || '').slice(0, 300) };
+}
+
+function parseRecipients(raw) {
+  const list = raw.split(/[,;]/).map(s => s.trim()).filter(Boolean);
+  if (!list.length) return { error: '받는 사람 이메일을 입력해 주세요.' };
+  const bad = list.filter(s => !EMAIL_RE.test(s));
+  if (bad.length) return { error: `이메일 형식이 올바르지 않아요: ${bad.join(', ')}` };
+  if (list.length > 20) return { error: '한 번에 20명까지 보낼 수 있어요.' };
+  return { list };
+}
+
+function buildMail() {
+  const from = $('mailFrom').value.trim();
+  const msg = $('mailMsg').value.trim();
+  const link = location.href.split('#')[0] + '#tree=' + encodeTree(from, msg);
+  const subject = `🎄 ${from ? from + '님이' : '누군가'} 꾸민 크리스마스 트리가 도착했어요!`;
+  const body = `${msg}\n\n${from ? '- ' + from + ' -\n\n' : ''}아래 링크를 열면 트리를 볼 수 있어요 ✨\n${link}\n\nMerry Christmas! 🎅`;
+  return { subject, body };
+}
+
+function validateTo() {
+  const r = parseRecipients($('mailTo').value);
+  $('mailErr').textContent = r.error || '';
+  $('mailTo').classList.toggle('invalid', !!r.error);
+  return r;
+}
+
+$('mailBtn').onclick = () => {
+  if (!state.items.length) toast('아직 트리가 비어 있어요. 장식을 달아보세요!');
+  $('fileWarn').classList.toggle('show', location.protocol === 'file:');
+  $('mailErr').textContent = ''; $('mailTo').classList.remove('invalid');
+  $('mailModal').classList.add('show');
+  setTimeout(() => $('mailTo').focus(), 50);
+};
+const closeMail = () => $('mailModal').classList.remove('show');
+$('mailCancel').onclick = closeMail;
+$('mailModal').addEventListener('pointerdown', e => { if (e.target.id === 'mailModal') closeMail(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeMail(); });
+$('mailTo').addEventListener('blur', () => { if ($('mailTo').value.trim()) validateTo(); });
+$('mailTo').addEventListener('input', () => { if ($('mailTo').classList.contains('invalid')) validateTo(); });
+
+$('mailForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const r = validateTo();
+  if (r.error) { $('mailTo').focus(); return; }
+  const { subject, body } = buildMail();
+  const url = `mailto:${r.list.map(encodeURIComponent).join(',')}` +
+              `?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  location.href = url;
+  closeMail();
+  toast('메일 앱이 열렸어요. 내용을 확인하고 보내기를 눌러주세요 💌');
+});
+
+$('mailCopy').onclick = async () => {
+  const { subject, body } = buildMail();
+  const text = `제목: ${subject}\n\n${body}`;
+  try { await navigator.clipboard.writeText(text); toast('메일 내용을 복사했어요. 웹메일에 붙여넣어 보내세요 📋'); }
+  catch { prompt('아래 내용을 복사하세요', text); }
+};
+
+/* 받은 트리 보기 → 내 트리로 돌아가기 */
+$('makeMine').onclick = () => {
+  viewing = false;
+  document.body.classList.remove('viewing');
+  history.replaceState(null, '', location.pathname + location.search);
+  state = { items: [], lights: false, night: false };
+  load(); applyToggles(); render();
+  celebrated = $('pct').textContent === '100%';
+};
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* =========================================================
+   시작
+   ========================================================= */
+const sharedHash = location.hash.match(/#tree=([\w-]+)/);
+if (sharedHash) {
+  try {
+    const shared = decodeTree(sharedHash[1]);
+    viewing = true;
+    state = shared.state;
+    document.body.classList.add('viewing');
+    $('letterFrom').textContent = shared.from ? `From. ${shared.from}` : '🎄 트리가 도착했어요';
+    $('letterMsg').textContent = shared.msg || 'Merry Christmas!';
+    setTimeout(fireworks, 600);
+  } catch {
+    toast('트리 링크가 올바르지 않아요');
+    load();
+  }
+} else {
+  load();
+}
+buildTree();
+applyToggles();
+celebrated = true;          // 저장된 완성 트리를 다시 열 때는 축하 생략
+addEventListener('resize', resize);
+resize();
+celebrated = $('pct').textContent === '100%';
+tick();
+</script>
+</body>
+</html>

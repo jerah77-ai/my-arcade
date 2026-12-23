@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>자기소개 | AI 자동화를 배우는 직장인</title>
+  <style>
+    :root {
+      --bg: #fbf7ef;          /* 아이보리 배경 */
+      --card: #fffdf8;        /* 카드 배경 */
+      --line: #ece3d3;        /* 테두리 */
+      --text: #3d342b;        /* 본문 글자 */
+      --muted: #8a7d6d;       /* 보조 글자 */
+      --accent: #c8875a;      /* 따뜻한 포인트 색 */
+      --accent-soft: #f5e6d6;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      line-height: 1.7;
+    }
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 72px 24px 56px;
+    }
+
+    /* 상단 소개 */
+    header { text-align: center; margin-bottom: 64px; }
+    .avatar {
+      width: 88px; height: 88px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 40px;
+    }
+    .name {
+      margin: 0 0 8px;
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .tagline {
+      margin: 0;
+      font-size: clamp(2rem, 5.5vw, 3rem);
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+    }
+    .tagline em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    /* 섹션 공통 */
+    h2 {
+      font-size: 1.1rem;
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    section { margin-bottom: 56px; }
+
+    /* 관심 분야 카드 */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px 24px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 14px 30px rgba(140, 100, 60, 0.18);
+      border-color: var(--accent-soft);
+    }
+    .card .icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.1rem; }
+    .card p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+      word-break: keep-all;
+    }
+
+    /* 연락처 */
+    .contact {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px 24px;
+    }
+    .contact p {
+      margin: 0 0 20px;
+      word-break: keep-all;
+    }
+    .contact ul {
+      list-style: none;
+      margin: 0; padding: 0;
+      display: flex; flex-wrap: wrap; gap: 12px;
+    }
+    .contact a {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: background 0.2s, color 0.2s;
+    }
+    .contact a:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <header>
+      <div class="avatar" aria-hidden="true">
+        <!-- 귀여운 고양이 얼굴 -->
+        <svg viewBox="0 0 100 100" width="72" height="72">
+          <!-- 귀 -->
+          <path d="M18 42 L22 12 L44 28 Z" fill="#f4c99b"/>
+          <path d="M82 42 L78 12 L56 28 Z" fill="#f4c99b"/>
+          <path d="M24 34 L26 20 L37 28 Z" fill="#f7a8a8"/>
+          <path d="M76 34 L74 20 L63 28 Z" fill="#f7a8a8"/>
+          <!-- 얼굴 -->
+          <ellipse cx="50" cy="56" rx="36" ry="32" fill="#f4c99b"/>
+          <!-- 눈 -->
+          <ellipse cx="36" cy="54" rx="5" ry="6" fill="#3d342b"/>
+          <ellipse cx="64" cy="54" rx="5" ry="6" fill="#3d342b"/>
+          <circle cx="38" cy="51.5" r="1.8" fill="#fff"/>
+          <circle cx="66" cy="51.5" r="1.8" fill="#fff"/>
+          <!-- 볼터치 -->
+          <ellipse cx="26" cy="66" rx="6" ry="3.5" fill="#f7a8a8" opacity="0.8"/>
+          <ellipse cx="74" cy="66" rx="6" ry="3.5" fill="#f7a8a8" opacity="0.8"/>
+          <!-- 코와 입 -->
+          <path d="M47 62 L53 62 L50 65 Z" fill="#e08a8a"/>
+          <path d="M50 65 Q46 70 42 67 M50 65 Q54 70 58 67" stroke="#3d342b" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="name">[이름]</p>
+      <h1 class="tagline">코드는 몰라도, <em>AI로 일을 덜어내는 법</em>을 배우는 직장인입니다.</h1>
+    </header>
+
+    <section>
+      <h2>관심 분야</h2>
+      <div class="cards">
+        <article class="card">
+          <div class="icon" aria-hidden="true">⚙️</div>
+          <h3>반복 업무 자동화</h3>
+          <p>매주 손으로 하던 보고서 정리, 메일 분류 같은 일을 AI와 노코드 도구로 줄여 보고 있어요.</p>
+        </article>
+        <article class="card">
+          <div class="icon" aria-hidden="true">💬</div>
+          <h3>AI와 대화하며 일하기</h3>
+          <p>프롬프트를 어떻게 써야 원하는 결과가 나오는지, 실무에서 직접 부딪치며 익히고 있어요.</p>
+        </article>
+        <article class="card">
+          <div class="icon" aria-hidden="true">📊</div>
+          <h3>데이터 정리와 시각화</h3>
+          <p>흩어진 엑셀 자료를 한눈에 보이는 표와 차트로 바꾸는 작업에 관심이 많아요.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>연락처</h2>
+      <div class="contact">
+        <p>비개발자의 AI 자동화 경험을 함께 나누고 싶은 분이라면 언제든 편하게 연락 주세요.</p>
+        <ul>
+          <li><a href="mailto:your-email@example.com">✉️ 이메일</a></li>
+          <li><a href="#">💼 링크드인</a></li>
+          <li><a href="#">📝 블로그</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      © 2026 [이름] · 오늘도 한 가지씩 자동화하는 중
+    </footer>
+
+  </div>
+</body>
+</html>

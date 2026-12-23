@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🎅 산타의 선물 대작전 RPG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root { --gold: #f2c14e; --red: #d8262e; --panel: rgba(14,24,44,.95); --line: rgba(255,255,255,.18); --text: #f6f1e7; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; font-family: 'Gowun Dodum', sans-serif; color: var(--text);
+    background: radial-gradient(ellipse at top, #18385a, #070f1d 75%);
+    display: flex; justify-content: center; user-select: none; -webkit-user-select: none;
+  }
+  #app { width: 100%; max-width: 980px; padding: 10px; }
+  .emo { font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+
+  /* ---------- HUD ---------- */
+  #hud {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 8px 12px; margin-bottom: 8px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px; font-size: .9rem;
+  }
+  #hud .lv { font-family: 'Jua'; color: var(--gold); font-size: 1.1rem; }
+  .stat { display: flex; align-items: center; gap: 6px; }
+  .bar { width: 90px; height: 10px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 100%; transition: width .3s; }
+  .bar.hp i { background: linear-gradient(90deg, #e0453f, #ff8a6b); }
+  .bar.mp i { background: linear-gradient(90deg, #2d6fd6, #6fc3ff); }
+  .bar.xp i { background: linear-gradient(90deg, #f2c14e, #fff2b0); }
+  .stat small { opacity: .8; min-width: 56px; }
+  #hud .spacer { flex: 1; }
+  .btn {
+    font: inherit; font-size: .85rem; padding: 6px 12px; border-radius: 10px; cursor: pointer;
+    background: rgba(255,255,255,.1); color: var(--text); border: 1px solid var(--line);
+  }
+  .btn:hover { background: rgba(255,255,255,.2); }
+  .btn.primary { background: linear-gradient(135deg, #e0453f, #b3202a); border-color: #ff7b73; color: #fff; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  /* ---------- 무대 ---------- */
+  #stage { position: relative; width: 100%; aspect-ratio: 3 / 2; border-radius: 14px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.5); background: #0b1626; }
+  #cv { width: 100%; height: 100%; display: block; }
+  #stage.shake { animation: shake .35s; }
+  @keyframes shake { 20% { transform: translate(-8px, 3px); } 40% { transform: translate(7px, -4px); } 60% { transform: translate(-5px, 2px); } 80% { transform: translate(4px, -2px); } }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 40; }
+  #flash.go { animation: flash .45s; }
+  @keyframes flash { 0%,100% { opacity: 0; } 30% { opacity: .9; } 50% { opacity: .2; } 70% { opacity: .8; } }
+
+  .ov { position: absolute; inset: 0; display: none; z-index: 10; }
+  .ov.show { display: flex; }
+
+  /* ---------- 대화창 ---------- */
+  #dialog { align-items: flex-end; padding: 2%; z-index: 30; cursor: pointer; }
+  .dbox {
+    width: 100%; min-height: 26%; background: var(--panel); border: 3px solid var(--gold); border-radius: 14px;
+    padding: 2% 3%; display: flex; gap: 3%; align-items: flex-start; position: relative; box-shadow: 0 8px 24px rgba(0,0,0,.5);
+  }
+  .dface { font-size: clamp(34px, 7vw, 64px); line-height: 1; }
+  .dwho { font-family: 'Jua'; color: var(--gold); font-size: clamp(14px, 2vw, 19px); margin-bottom: 4px; }
+  .dtext { font-size: clamp(14px, 2.1vw, 20px); line-height: 1.6; white-space: pre-wrap; word-break: keep-all; }
+  .dnext { position: absolute; right: 16px; bottom: 8px; color: var(--gold); animation: bob .8s infinite; }
+  @keyframes bob { 50% { transform: translateY(4px); } }
+
+  /* ---------- 전투 ---------- */
+  #battle { flex-direction: column; z-index: 20; background: linear-gradient(180deg, #1c3d5e, #0d1e33); }
+  #battle.t1 { background: linear-gradient(180deg, #2a5a6e 0%, #183c4a 60%, #e8f1f7 60.2%, #c9d9e6 100%); }
+  #battle.t2 { background: linear-gradient(180deg, #4a8fb8 0%, #2c6488 60%, #cdeaf8 60.2%, #9fd0ea 100%); }
+  #battle.t3 { background: linear-gradient(180deg, #2d3a7a 0%, #1b2457 60%, #9fc6e8 60.2%, #6f9cc8 100%); }
+  #battle.boss { background: radial-gradient(circle at 50% 30%, #5b2a8a, #1a0b33 60%, #0b0618); }
+  .b-top { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; }
+  .foe { text-align: center; }
+  .foe-emo { font-size: clamp(70px, 15vw, 150px); line-height: 1.1; animation: idle 2s ease-in-out infinite; filter: drop-shadow(0 10px 10px rgba(0,0,0,.4)); }
+  .foe-emo.big { font-size: clamp(90px, 19vw, 190px); }
+  .foe-emo.hit { animation: hit .4s; }
+  .foe-emo.dead { animation: die .7s forwards; }
+  .foe-emo.stunned { filter: grayscale(.6) drop-shadow(0 0 12px #fff); }
+  #battle.boss .foe-emo { filter: drop-shadow(0 0 24px #b388ff); }
+  #battle.boss.p2 .foe-emo { filter: drop-shadow(0 0 30px #6fe0ff) drop-shadow(0 0 10px #fff); }
+  @keyframes idle { 50% { transform: translateY(-8px); } }
+  @keyframes hit { 0%,100% { transform: none; filter: none; } 25% { transform: translateX(-14px); filter: brightness(3); } 60% { transform: translateX(10px); } }
+  @keyframes die { to { transform: scale(.2) translateY(60px); opacity: 0; } }
+  .foe-name { font-family: 'Jua'; font-size: clamp(15px, 2.2vw, 22px); margin-top: 4px; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
+  .foe .bar { width: clamp(140px, 26vw, 260px); height: 12px; margin: 6px auto 0; border: 1px solid rgba(255,255,255,.3); }
+  .foe .bar i { background: linear-gradient(90deg, #ff4d4d, #ffb36b); }
+
+  .b-log {
+    margin: 0 2%; padding: 1.2% 2%; min-height: 15%; background: rgba(0,0,0,.55); border-radius: 10px;
+    font-size: clamp(13px, 1.9vw, 18px); line-height: 1.55;
+  }
+  .b-log div { animation: fadein .25s; }
+  .b-log div:not(:last-child) { opacity: .6; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(4px); } }
+  .b-bottom { display: flex; gap: 2%; padding: 1.6% 2% 2%; }
+  .b-me { width: 34%; background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 1.6% 2.2%; font-size: clamp(12px, 1.7vw, 16px); }
+  .b-me .name { font-family: 'Jua'; color: var(--gold); margin-bottom: 4px; }
+  .b-me .stat { margin-top: 4px; }
+  .b-me .bar { flex: 1; }
+  .b-me.guard { border-color: #6fc3ff; box-shadow: 0 0 14px rgba(111,195,255,.6); }
+  .b-cmds { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-content: start; }
+  .cmd {
+    font: inherit; font-size: clamp(12px, 1.7vw, 16px); padding: 8px 6px; border-radius: 10px; cursor: pointer; text-align: left;
+    background: var(--panel); color: var(--text); border: 2px solid var(--line); line-height: 1.25;
+  }
+  .cmd:hover:not(:disabled) { border-color: var(--gold); background: #1d3358; }
+  .cmd:disabled { opacity: .4; cursor: not-allowed; }
+  .cmd small { display: block; opacity: .7; font-size: .78em; }
+  .cmd .k { color: var(--gold); font-size: .8em; margin-right: 4px; }
+  .pop {
+    position: absolute; font-family: 'Jua'; font-size: clamp(22px, 4vw, 40px); pointer-events: none; z-index: 5;
+    text-shadow: 0 2px 0 #000, 0 0 8px rgba(0,0,0,.6); animation: popup 1s forwards;
+  }
+  .pop.dmg { color: #fff; } .pop.crit { color: #ffd84d; } .pop.ouch { color: #ff6b63; } .pop.heal { color: #6fff9c; }
+  @keyframes popup { 0% { transform: translate(-50%, 0) scale(.6); opacity: 0; } 20% { transform: translate(-50%, -14px) scale(1.15); opacity: 1; } 100% { transform: translate(-50%, -60px); opacity: 0; } }
+
+  /* ---------- 상점 / 가방 ---------- */
+  .modal { align-items: center; justify-content: center; background: rgba(0,0,0,.55); z-index: 25; }
+  .mbox {
+    width: min(92%, 560px); max-height: 92%; overflow: auto; background: var(--panel); border: 3px solid var(--gold);
+    border-radius: 16px; padding: 18px 20px;
+  }
+  .mbox h2 { font-family: 'Jua'; font-weight: 400; color: var(--gold); font-size: 1.4rem; margin-bottom: 4px; }
+  .mbox h3 { font-family: 'Jua'; font-weight: 400; font-size: 1.05rem; margin: 14px 0 6px; color: #bfe0ff; }
+  .mbox .sub { opacity: .75; font-size: .88rem; margin-bottom: 10px; }
+  .row-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.06); margin-bottom: 6px; }
+  .row-item .ic { font-size: 1.7rem; width: 36px; text-align: center; }
+  .row-item .info { flex: 1; font-size: .9rem; }
+  .row-item .info b { display: block; }
+  .row-item .info span { opacity: .7; font-size: .8rem; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: .9rem; }
+  .stats-grid div { background: rgba(255,255,255,.06); border-radius: 8px; padding: 6px 8px; }
+  .stats-grid b { color: var(--gold); }
+  .gift-list { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .gift-list div { text-align: center; background: rgba(255,255,255,.06); border-radius: 8px; padding: 6px 2px; font-size: .72rem; }
+  .gift-list div .ic { font-size: 1.6rem; display: block; }
+  .gift-list div.no { opacity: .35; }
+  .mfoot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+  /* ---------- 타이틀 / 엔딩 ---------- */
+  #title, #ending { z-index: 50; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    background: radial-gradient(ellipse at 50% 30%, rgba(40,80,130,.92), rgba(6,12,26,.97)); padding: 4%; }
+  .big-title { font-family: 'Jua'; font-size: clamp(30px, 6.5vw, 64px); color: #fff; text-shadow: 0 0 20px rgba(242,193,78,.6), 0 4px 0 #b3202a; line-height: 1.15; }
+  .big-title span { color: var(--gold); }
+  .title-emo { font-size: clamp(50px, 10vw, 100px); animation: idle 2s infinite; }
+  .title-sub { margin: 10px 0 20px; opacity: .85; font-size: clamp(13px, 1.8vw, 17px); line-height: 1.6; }
+  .title-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .title-btns .btn { font-size: 1.05rem; padding: 12px 26px; border-radius: 14px; }
+  .help { margin-top: 18px; font-size: clamp(11px, 1.5vw, 14px); opacity: .7; line-height: 1.7; }
+  .help kbd { background: rgba(255,255,255,.15); border-radius: 4px; padding: 1px 6px; font-family: inherit; }
+  .confetti { position: absolute; top: -40px; font-size: 26px; animation: drop linear forwards; pointer-events: none; }
+  @keyframes drop { to { transform: translateY(110vh) rotate(540deg); } }
+
+  #toast { position: absolute; top: 12px; left: 50%; transform: translate(-50%, -60px); background: #fff; color: #222; padding: 7px 16px; border-radius: 99px; font-size: .88rem; z-index: 60; transition: transform .3s; pointer-events: none; }
+  #toast.show { transform: translate(-50%, 0); }
+
+  /* ---------- 터치 방향키 ---------- */
+  #pad { display: none; justify-content: space-between; align-items: center; margin-top: 10px; }
+  @media (hover: none) { #pad { display: flex; } }
+  .dpad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(3, 56px); gap: 4px; }
+  .dpad button, .abtn { font-size: 1.4rem; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.12); color: var(--text); touch-action: none; }
+  .dpad button:active, .abtn:active { background: rgba(255,255,255,.3); }
+  .abtn { width: 80px; height: 80px; border-radius: 50%; font-size: 1.1rem; font-family: 'Jua'; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <span class="lv">Lv.<span id="hLv">1</span></span>
+    <div class="stat"><span>❤️</span><div class="bar hp"><i id="hHpBar"></i></div><small id="hHp"></small></div>
+    <div class="stat"><span>✨</span><div class="bar mp"><i id="hMpBar"></i></div><small id="hMp"></small></div>
+    <div class="stat"><span>⭐</span><div class="bar xp"><i id="hXpBar"></i></div></div>
+    <span>🍬 <b id="hGold">0</b></span>
+    <span>🎁 <b id="hGifts">0</b>/5</span>
+    <span class="spacer"></span>
+    <button class="btn" id="bagBtn">🎒 가방 (I)</button>
+    <button class="btn" id="sndBtn">🔊</button>
+  </div>
+
+  <div id="stage">
+    <canvas id="cv" width="960" height="640"></canvas>
+    <div id="flash"></div>
+
+    <!-- 대화창 -->
+    <div class="ov" id="dialog">
+      <div class="dbox">
+        <div class="dface emo" id="dFace"></div>
+        <div style="flex:1">
+          <div class="dwho" id="dWho"></div>
+          <div class="dtext" id="dText"></div>
+        </div>
+        <div class="dnext">▼</div>
+      </div>
+    </div>
+
+    <!-- 전투 -->
+    <div class="ov" id="battle">
+      <div class="b-top">
+        <div class="foe">
+          <div class="foe-emo emo" id="foeEmo"></div>
+          <div class="foe-name" id="foeName"></div>
+          <div class="bar"><i id="foeHp"></i></div>
+        </div>
+      </div>
+      <div class="b-log" id="bLog"></div>
+      <div class="b-bottom">
+        <div class="b-me" id="bMe">
+          <div class="name">🎅 산타 <small>Lv.<span id="bLv"></span></small></div>
+          <div class="stat"><span>❤️</span><div class="bar hp"><i id="bHpBar"></i></div><small id="bHp"></small></div>
+          <div class="stat"><span>✨</span><div class="bar mp"><i id="bMpBar"></i></div><small id="bMp"></small></div>
+        </div>
+        <div class="b-cmds" id="bCmds"></div>
+      </div>
+    </div>
+
+    <!-- 상점 -->
+    <div class="ov modal" id="shop">
+      <div class="mbox">
+        <h2>🦌 루돌프의 간식 가게</h2>
+        <p class="sub">가진 사탕: 🍬 <b id="shopGold">0</b></p>
+        <div id="shopList"></div>
+        <div class="mfoot"><button class="btn" id="shopClose">나가기 (Esc)</button></div>
+      </div>
+    </div>
+
+    <!-- 가방 -->
+    <div class="ov modal" id="bag">
+      <div class="mbox">
+        <h2>🎒 산타의 가방</h2>
+        <h3>능력치</h3>
+        <div class="stats-grid" id="bagStats"></div>
+        <h3>되찾은 선물</h3>
+        <div class="gift-list" id="bagGifts"></div>
+        <h3>기술</h3>
+        <div id="bagSkills"></div>
+        <h3>아이템</h3>
+        <div id="bagItems"></div>
+        <div class="mfoot"><button class="btn" id="bagClose">닫기 (Esc)</button></div>
+      </div>
+    </div>
+
+    <!-- 타이틀 -->
+    <div class="ov show" id="title">
+      <div class="title-emo emo">🎅🎁</div>
+      <div class="big-title">산타의 <span>선물 대작전</span></div>
+      <p class="title-sub">얼음 마녀 블리자가 크리스마스 선물을 훔쳐 갔어요!<br>흩어진 선물 다섯 개를 되찾고, 얼음 성의 마녀를 물리쳐 주세요.</p>
+      <div class="title-btns">
+        <button class="btn primary" id="newBtn">🎄 새 게임</button>
+        <button class="btn" id="contBtn">📜 이어하기</button>
+      </div>
+      <div class="help">
+        이동 <kbd>←↑↓→</kbd> 또는 <kbd>WASD</kbd> · 대화 넘기기 <kbd>Space</kbd>/<kbd>Enter</kbd>/클릭<br>
+        전투 명령 <kbd>1</kbd>~<kbd>6</kbd> · 뒤로 <kbd>Esc</kbd> · 가방 <kbd>I</kbd><br>
+        사람·집·문에 부딪히면 말을 걸 수 있어요 · 오두막에서 쉬면 회복과 저장
+      </div>
+    </div>
+
+    <!-- 엔딩 -->
+    <div class="ov" id="ending">
+      <div class="title-emo emo">🎅🦌🛷✨</div>
+      <div class="big-title"><span>Merry Christmas!</span></div>
+      <p class="title-sub" id="endText"></p>
+      <div class="title-btns"><button class="btn primary" id="againBtn">🔁 처음부터 다시 하기</button></div>
+    </div>
+
+    <div id="toast"></div>
+  </div>
+
+  <div id="pad">
+    <div class="dpad">
+      <span></span><button data-dir="up">▲</button><span></span>
+      <button data-dir="left">◀</button><span></span><button data-dir="right">▶</button>
+      <span></span><button data-dir="down">▼</button><span></span>
+    </div>
+    <button class="abtn" id="padA">확인</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   기본 데이터
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const TILE = 40, COLS = 24, ROWS = 16;
+
+/* 지도 기호
+   .  마을 눈밭(안전)     :  눈 덮인 숲(약한 적)   *  얼음 들판(중간 적)
+   ,  길(안전)            C  얼음 성 안(강한 적)   T  나무   ~  얼어붙은 호수
+   W  얼음 성벽           H  산타 오두막           R  루돌프 가게   N  요정
+   G  선물                D  얼음 성문             B  얼음 마녀            */
+const MAP_SRC = [
+  "TTTTTTTTTTTTTTWWWWWWWWWT",
+  "T::::::G:::::TWCCCBCCCWT",
+  "T:TT::::T::::TWCCCCCCCWT",
+  "T:T:::TT:::::TWCCCCCCCWT",
+  "T::::::::TT:::WCCCCCCCWT",
+  "T:G:TT::::::::WCCCCCCCWT",
+  "T::::::T:::G::WWWWDWWWWT",
+  "T::::TT:::::::****,****T",
+  "T:::::::T:::::****,*~~*T",
+  "T...,,,,,,,,,,,,,,,*~~*T",
+  "T.......T****~G~*******T",
+  "T.H..R..T****~~~~~*****T",
+  "T.......T***T***~******T",
+  "T.N......***T********G*T",
+  "T........**************T",
+  "TTTTTTTTTTTTTTTTTTTTTTTT",
+];
+const SOLID = new Set(['T', '~', 'W', 'H', 'R', 'N', 'D', 'B']);
+const START = { x: 4, y: 12 };
+const HOME_SPOT = { x: 2, y: 12 };   // 오두막 앞
+
+const SKILLS = [
+  { id: 'snowball', name: '눈덩이 폭탄', icon: '☃️', lv: 1, mp: 3,  kind: 'dmg',  mult: 1.7, desc: '단단한 눈덩이로 1.7배 피해' },
+  { id: 'cocoa',    name: '따뜻한 코코아', icon: '☕', lv: 2, mp: 4,  kind: 'heal', amt: .45, desc: '최대 HP의 45% 회복' },
+  { id: 'hoho',     name: '호호호!',     icon: '😆', lv: 3, mp: 4,  kind: 'stun', chance: .8, desc: '우렁찬 웃음으로 적을 1턴 멈춤' },
+  { id: 'sleigh',   name: '썰매 돌진',   icon: '🛷', lv: 5, mp: 7,  kind: 'dmg',  mult: 2.6, desc: '썰매로 들이받아 2.6배 피해' },
+  { id: 'storm',    name: '선물 폭풍',   icon: '🎁', lv: 7, mp: 11, kind: 'dmg',  mult: 3.6, desc: '선물 상자를 쏟아부어 3.6배 피해' },
+];
+
+const ITEMS = {
+  cookie:  { name: '진저 쿠키',      icon: '🍪', price: 8,  hp: 35,   desc: 'HP 35 회복' },
+  milk:    { name: '따뜻한 우유',    icon: '🥛', price: 10, mp: 12,   desc: 'MP 12 회복' },
+  pudding: { name: '크리스마스 푸딩', icon: '🍮', price: 30, full: true, desc: 'HP·MP 모두 회복' },
+  cracker: { name: '크래커 폭죽',    icon: '🧨', price: 18, dmg: 45,  battleOnly: true, desc: '전투 중 적에게 45 고정 피해' },
+};
+
+const ENEMIES = {
+  1: [
+    { name: '눈송이 요정', emo: '❄️', hp: 16, atk: 7, def: 1, exp: 7, gold: 5 },
+    { name: '심술 쿠키맨', emo: '🍪', hp: 20, atk: 8, def: 2, exp: 9, gold: 6, skills: [{ name: '바삭 박치기', mult: 1.4, chance: .25 }] },
+    { name: '태엽 로봇',   emo: '🤖', hp: 24, atk: 9, def: 3, exp: 11, gold: 8 },
+  ],
+  2: [
+    { name: '얼음 박쥐',   emo: '🦇', hp: 36, atk: 14, def: 4, exp: 18, gold: 12, skills: [{ name: '초음파', mult: 1.3, chance: .3 }] },
+    { name: '얼음 늑대',   emo: '🐺', hp: 44, atk: 16, def: 5, exp: 22, gold: 14, skills: [{ name: '물어뜯기', mult: 1.5, chance: .25 }] },
+    { name: '눈사람 골렘', emo: '⛄', hp: 58, atk: 15, def: 9, exp: 26, gold: 16, skills: [{ name: '눈덩이 던지기', mult: 1.4, chance: .3 }] },
+  ],
+  3: [
+    { name: '얼음 기사',   emo: '🧊', hp: 75, atk: 22, def: 11, exp: 40, gold: 24, skills: [{ name: '얼음 검', mult: 1.5, chance: .3 }] },
+    { name: '눈보라 정령', emo: '🌪️', hp: 64, atk: 25, def: 7,  exp: 42, gold: 26, skills: [{ name: '회오리', mult: 1.6, chance: .3 }] },
+  ],
+};
+
+/* 선물과 그 선물을 지키는 수호자 (좌표 "x,y") */
+const GIFTS = {
+  '2,5':   { name: '아이들의 곰인형', icon: '🧸', line: '이 곰인형은 이제 내 거야! 바삭바삭하게 혼내주지!',
+             guard: { name: '대장 쿠키맨', emo: '🍪', hp: 45, atk: 10, def: 3, exp: 25, gold: 20, skills: [{ name: '초코칩 난사', mult: 1.5, chance: .3 }] } },
+  '11,6':  { name: '그림책 꾸러미', icon: '📚', line: '끼릭… 끼릭… 침입자 발견. 태엽을 최대로 감는다!',
+             guard: { name: '태엽 장군', emo: '🤖', hp: 62, atk: 12, def: 5, exp: 38, gold: 25, skills: [{ name: '태엽 풀기', mult: 1.7, chance: .25 }] } },
+  '7,1':   { name: '반짝이는 자전거', icon: '🚲', line: '크르르… 마녀님이 이 반짝이는 걸 지키라고 했다!',
+             guard: { name: '성난 북극곰', emo: '🐻‍❄️', hp: 85, atk: 15, def: 6, exp: 55, gold: 30, skills: [{ name: '앞발 후려치기', mult: 1.6, chance: .3 }] } },
+  '14,10': { name: '기차 장난감', icon: '🚂', line: '아우우우―! 이 얼음 섬은 우리 무리의 땅이다!',
+             guard: { name: '늑대 우두머리', emo: '🐺', hp: 105, atk: 19, def: 8, exp: 75, gold: 40, skills: [{ name: '울부짖기', mult: 1.7, chance: .3 }] } },
+  '21,13': { name: '따뜻한 털장갑', icon: '🧤', line: '나는 블리자 님이 만든 가장 큰 눈사람! 장갑 따위 필요 없지만 못 돌려줘!',
+             guard: { name: '거대 눈사람', emo: '⛄', hp: 140, atk: 22, def: 11, exp: 95, gold: 50, skills: [{ name: '눈사태', mult: 1.8, chance: .3 }] } },
+};
+const GIFT_ORDER = ['2,5', '11,6', '7,1', '14,10', '21,13'];
+
+const BOSS = {
+  name: '얼음 마녀 블리자', emo: '🧙‍♀️', hp: 300, atk: 24, def: 12, exp: 0, gold: 0, boss: true, stunRes: .6,
+  skills: [
+    { name: '고드름 창', mult: 1.4, chance: .3, phase: 1 },
+    { name: '얼음 거울', heal: .15, chance: .25, phase: 2, once: true },
+    { name: '눈보라',   mult: 1.9, chance: .35, phase: 2 },
+  ],
+};
+
+const need = lv => 6 * lv * lv + 14;      // 다음 레벨까지 필요한 경험치
+const SAVE_KEY = 'santa-rpg-v1';
+
+/* =========================================================
+   게임 상태
+   ========================================================= */
+let P, map, giftUnder = {};
+let mode = 'title';           // title | map | dialog | battle | shop | bag | busy | ending
+let soundOn = true;
+let face = 1, moving = false, moveStart = 0, fromX = 0, fromY = 0, grace = 3;
+const MOVE_MS = 130;
+
+function newPlayer() {
+  return {
+    x: START.x, y: START.y, lv: 1, exp: 0, hp: 40, maxHp: 40, mp: 12, maxMp: 12, atk: 9, def: 3, gold: 15,
+    items: { cookie: 3, milk: 1, pudding: 0, cracker: 0 }, gifts: [], doorOpen: false, bossDead: false, steps: 0, wins: 0,
+  };
+}
+
+function buildMap() {
+  map = MAP_SRC.map(r => r.split(''));
+  // 선물을 되찾은 자리는 주변 땅으로 바꾼다
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    if (map[y][x] !== 'G') continue;
+    const cnt = {};
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx, dy]) => {
+      const c = MAP_SRC[y + dy][x + dx];
+      if (!SOLID.has(c) && c !== 'G') cnt[c] = (cnt[c] || 0) + 1;
+    });
+    giftUnder[x + ',' + y] = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] || '.';
+    if (P.gifts.includes(x + ',' + y)) map[y][x] = giftUnder[x + ',' + y];
+  }
+  if (P.doorOpen) map[6][18] = 'C';
+  if (P.bossDead) map[1][18] = 'C';
+  paintStatic();
+}
+
+function save() { localStorage.setItem(SAVE_KEY, JSON.stringify(P)); }
+function hasSave() { try { return !!JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return false; } }
+
+/* 한국어 조사 */
+function josa(w, a, b) {
+  const c = w.charCodeAt(w.length - 1);
+  if (c < 0xAC00 || c > 0xD7A3) return w + b;
+  return w + ((c - 0xAC00) % 28 ? a : b);
+}
+
+/* =========================================================
+   지도 그리기
+   ========================================================= */
+const cv = $('cv'), ctx = cv.getContext('2d');
+const bg = document.createElement('canvas'); bg.width = 960; bg.height = 640;
+const bctx = bg.getContext('2d');
+const EMOJI_FONT = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+
+function rnd(x, y, k = 0) {
+  let h = Math.imul(x + 1, 374761393) ^ Math.imul(y + 1, 668265263) ^ Math.imul(k + 7, 2246822519);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+const GROUND = { '.': '#eef4fb', ':': '#dde8f1', '*': '#cbe9f8', ',': '#e8dccb', 'C': '#9cc3e6' };
+
+function paintGround(g, ch, x, y) {
+  const px = x * TILE, py = y * TILE;
+  g.fillStyle = GROUND[ch] || GROUND['.'];
+  g.fillRect(px, py, TILE, TILE);
+  if (ch === '.' || ch === ':') {
+    for (let i = 0; i < 4; i++) {
+      g.fillStyle = i % 2 ? 'rgba(255,255,255,.9)' : 'rgba(150,180,210,.35)';
+      g.beginPath(); g.arc(px + rnd(x, y, i) * TILE, py + rnd(x, y, i + 9) * TILE, 1.4, 0, 7); g.fill();
+    }
+    if (ch === ':' && rnd(x, y, 3) < .3) {      // 작은 덤불
+      const bx = px + 8 + rnd(x, y, 4) * 24, by = py + 12 + rnd(x, y, 5) * 20;
+      g.fillStyle = '#3d7a57'; g.beginPath(); g.ellipse(bx, by, 7, 4.5, 0, 0, 7); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(bx, by - 3, 6, 2.4, 0, 0, 7); g.fill();
+    }
+  } else if (ch === '*') {
+    g.strokeStyle = 'rgba(120,180,215,.7)'; g.lineWidth = 1;
+    g.beginPath();
+    const sx = px + rnd(x, y, 1) * TILE, sy = py + rnd(x, y, 2) * TILE;
+    g.moveTo(sx, sy); g.lineTo(sx + 8, sy + 5); g.lineTo(sx + 12, sy + 13);
+    g.moveTo(sx + 8, sy + 5); g.lineTo(sx + 15, sy + 2);
+    g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(px + rnd(x, y, 6) * 30, py + rnd(x, y, 7) * 30, 6, 2);
+  } else if (ch === ',') {
+    g.fillStyle = 'rgba(160,130,95,.35)';
+    const o = (x + y) % 2 ? 6 : -6;
+    g.beginPath(); g.ellipse(px + 14, py + 20 + o, 3, 5, .2, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(px + 26, py + 20 - o, 3, 5, -.2, 0, 7); g.fill();
+  } else if (ch === 'C') {
+    g.strokeStyle = '#7eaad3'; g.lineWidth = 2; g.strokeRect(px + 1, py + 1, TILE - 2, TILE - 2);
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(px + 4, py + 4, TILE - 8, 6);
+  }
+}
+
+function paintTree(g, x, y) {
+  const px = x * TILE + TILE / 2, py = y * TILE, s = .85 + rnd(x, y, 11) * .25;
+  g.fillStyle = '#5b3a1e'; g.fillRect(px - 3, py + 30, 6, 8);
+  const tiers = [[30, 17], [21, 13], [12, 9]];
+  tiers.forEach(([by, hw], i) => {
+    g.fillStyle = i === 0 ? '#16603a' : i === 1 ? '#1b7044' : '#21804e';
+    g.beginPath(); g.moveTo(px, py + by - 16 * s); g.lineTo(px - hw * s, py + by); g.lineTo(px + hw * s, py + by); g.closePath(); g.fill();
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.moveTo(px, py + by - 16 * s); g.lineTo(px - hw * s * .4, py + by - 9 * s); g.lineTo(px + hw * s * .4, py + by - 9 * s); g.closePath(); g.fill();
+  });
+}
+
+function paintLake(g, x, y) {
+  const px = x * TILE, py = y * TILE;
+  g.fillStyle = '#78acd6'; g.fillRect(px, py, TILE, TILE);
+  g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 2;
+  g.beginPath(); const o = rnd(x, y) * 20;
+  g.moveTo(px + o, py + 10); g.lineTo(px + o + 12, py + 4);
+  g.moveTo(px + o / 2 + 8, py + 30); g.lineTo(px + o / 2 + 24, py + 22); g.stroke();
+}
+
+function paintWall(g, x, y) {
+  const px = x * TILE, py = y * TILE;
+  g.fillStyle = '#bfe3f7'; g.fillRect(px, py, TILE, TILE);
+  g.strokeStyle = '#86bfe0'; g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(px, py + 20); g.lineTo(px + TILE, py + 20);
+  g.moveTo(px + 20, py); g.lineTo(px + 20, py + 20);
+  g.moveTo(px + 8, py + 20); g.lineTo(px + 8, py + 40); g.moveTo(px + 30, py + 20); g.lineTo(px + 30, py + 40);
+  g.stroke();
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(px + 2, py + 2, 14, 3);
+  // 성벽 꼭대기 장식 (맨 윗줄)
+  if (y === 0) { g.fillStyle = '#e6f6ff'; for (let i = 0; i < 2; i++) g.fillRect(px + 4 + i * 20, py + 30, 12, 10); }
+}
+
+function paintHouse(g, x, y) {
+  const px = x * TILE, py = y * TILE;
+  g.fillStyle = '#8a5530'; g.fillRect(px + 5, py + 18, 30, 20);
+  g.fillStyle = '#5b3a1e'; g.fillRect(px + 16, py + 26, 8, 12);
+  g.fillStyle = '#ffd84d'; g.fillRect(px + 7, py + 22, 7, 6); g.fillRect(px + 26, py + 22, 7, 6);
+  g.fillStyle = '#6b6b6b'; g.fillRect(px + 26, py + 2, 6, 12);
+  g.fillStyle = '#c8312f';
+  g.beginPath(); g.moveTo(px + 20, py + 3); g.lineTo(px + 1, py + 20); g.lineTo(px + 39, py + 20); g.closePath(); g.fill();
+  g.fillStyle = '#fff';
+  g.beginPath(); g.moveTo(px + 20, py + 3); g.lineTo(px + 8, py + 14); g.lineTo(px + 32, py + 14); g.closePath(); g.fill();
+}
+
+function paintDoor(g, x, y) {
+  const px = x * TILE, py = y * TILE;
+  paintWall(g, x, y);
+  g.fillStyle = '#4a7fae';
+  g.beginPath(); g.moveTo(px + 6, py + 40); g.lineTo(px + 6, py + 16); g.arc(px + 20, py + 16, 14, Math.PI, 0); g.lineTo(px + 34, py + 40); g.closePath(); g.fill();
+  g.strokeStyle = '#e6f6ff'; g.lineWidth = 2; g.stroke();
+  g.font = `18px ${EMOJI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('🔒', px + 20, py + 26);
+}
+
+function paintStatic() {
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const ch = map[y][x];
+    if (ch === '~') { paintLake(bctx, x, y); continue; }
+    if (ch === 'W') { paintWall(bctx, x, y); continue; }
+    if (ch === 'D') { paintDoor(bctx, x, y); continue; }
+    let ground = ch;
+    if ('HRN'.includes(ch)) ground = '.';
+    else if (ch === 'T') ground = (y === 0 || y === ROWS - 1 || x === 0 || x === COLS - 1) ? '.' : ':';
+    else if (ch === 'G') ground = giftUnder[x + ',' + y];
+    else if (ch === 'B') ground = 'C';
+    paintGround(bctx, ground, x, y);
+    if (ch === 'T') paintTree(bctx, x, y);
+    if (ch === 'H') paintHouse(bctx, x, y);
+  }
+}
+
+function emoji(s, x, y, size, flip = false) {
+  ctx.save();
+  ctx.font = `${size}px ${EMOJI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
+  ctx.fillText(s, 0, 0);
+  ctx.restore();
+}
+
+const flakes = Array.from({ length: 90 }, () => ({ x: Math.random() * 960, y: Math.random() * 640, r: .8 + Math.random() * 2.2, v: .3 + Math.random() * .9, w: Math.random() * 6 }));
+
+function draw(t) {
+  ctx.drawImage(bg, 0, 0);
+
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const ch = map[y][x], cx = x * TILE + TILE / 2, cy = y * TILE + TILE / 2;
+    if (ch === 'G') {
+      const b = Math.sin(t / 300 + x) * 3;
+      ctx.fillStyle = 'rgba(255,216,77,.35)'; ctx.beginPath(); ctx.arc(cx, cy + 2, 15 + Math.sin(t / 200) * 2, 0, 7); ctx.fill();
+      emoji('🎁', cx, cy + b, 26);
+      if (Math.floor(t / 250 + x) % 3 === 0) emoji('✨', cx + 12, cy - 12, 12);
+    } else if (ch === 'R') {
+      emoji('🦌', cx, cy + Math.sin(t / 500) * 1.5, 28);
+    } else if (ch === 'N') {
+      emoji('🧝', cx, cy + Math.sin(t / 420) * 1.5, 28);
+    } else if (ch === 'B') {
+      ctx.fillStyle = `rgba(179,136,255,${.3 + Math.sin(t / 300) * .15})`;
+      ctx.beginPath(); ctx.arc(cx, cy, 20, 0, 7); ctx.fill();
+      emoji('🧙‍♀️', cx, cy + Math.sin(t / 350) * 3, 30);
+    } else if (ch === 'H') {
+      for (let i = 0; i < 3; i++) {        // 굴뚝 연기
+        const p = ((t / 1400) + i / 3) % 1;
+        ctx.fillStyle = `rgba(230,230,230,${.6 * (1 - p)})`;
+        ctx.beginPath(); ctx.arc(x * TILE + 29 + Math.sin(p * 6 + i) * 4, y * TILE + 2 - p * 26, 3 + p * 5, 0, 7); ctx.fill();
+      }
+    }
+  }
+
+  // 산타
+  let sx = P.x, sy = P.y, hop = 0;
+  if (moving) {
+    const k = Math.min(1, (t - moveStart) / MOVE_MS);
+    sx = fromX + (P.x - fromX) * k; sy = fromY + (P.y - fromY) * k; hop = Math.sin(k * Math.PI) * 5;
+  }
+  const scx = sx * TILE + TILE / 2, scy = sy * TILE + TILE / 2;
+  ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(scx, scy + 15, 12, 4, 0, 0, 7); ctx.fill();
+  emoji('🎅', scx, scy - hop, 30, face < 0);
+
+  // 눈
+  ctx.fillStyle = 'rgba(255,255,255,.85)';
+  flakes.forEach(f => {
+    f.y += f.v; f.w += .01; f.x += Math.sin(f.w) * .4;
+    if (f.y > 640) { f.y = -4; f.x = Math.random() * 960; }
+    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill();
+  });
+}
+
+/* =========================================================
+   이동
+   ========================================================= */
+const held = [];
+const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+
+function tryMove(dx, dy) {
+  if (dx) face = dx;
+  const nx = P.x + dx, ny = P.y + dy;
+  const ch = map[ny]?.[nx];
+  if (ch === undefined) return;
+  if (ch === 'H') return restAtHouse();
+  if (ch === 'R') return talkRudolph();
+  if (ch === 'N') return talkElf();
+  if (ch === 'D') return knockDoor();
+  if (ch === 'B') return meetBoss();
+  if (SOLID.has(ch)) return;
+  fromX = P.x; fromY = P.y; P.x = nx; P.y = ny;
+  moving = true; moveStart = performance.now();
+}
+
+function onStep() {
+  P.steps++;
+  const ch = map[P.y][P.x];
+  if (ch === 'G') return giftEvent(P.x + ',' + P.y);
+  const tier = { ':': 1, '*': 2, 'C': 3 }[ch];
+  if (!tier) return;
+  if (grace > 0) { grace--; return; }
+  if (Math.random() < [0, .09, .11, .13][tier]) {
+    const list = ENEMIES[tier];
+    encounter(list[Math.floor(Math.random() * list.length)], { tier });
+  }
+}
+
+function encounter(foe, opts) {
+  mode = 'busy'; held.length = 0;
+  sfx('encounter');
+  const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+  setTimeout(() => startBattle(foe, opts), 420);
+}
+
+/* =========================================================
+   대화
+   ========================================================= */
+let dq = [], dcb = null, typing = null, fullText = '';
+
+function say(lines, cb) {
+  dq = lines.map(l => typeof l === 'string' ? { text: l } : l);
+  dcb = cb || null;
+  mode = 'dialog'; held.length = 0;
+  $('dialog').classList.add('show');
+  nextLine();
+}
+function nextLine() {
+  if (typing) { clearInterval(typing); typing = null; $('dText').textContent = fullText; return; }
+  const l = dq.shift();
+  if (!l) {
+    $('dialog').classList.remove('show');
+    mode = 'map';
+    const cb = dcb; dcb = null;
+    if (cb) cb();
+    return;
+  }
+  $('dFace').textContent = l.face || '📜';
+  $('dWho').textContent = l.who || '';
+  fullText = l.text; let i = 0;
+  $('dText').textContent = '';
+  typing = setInterval(() => {
+    i += 1; $('dText').textContent = fullText.slice(0, i);
+    if (i >= fullText.length) { clearInterval(typing); typing = null; }
+  }, 22);
+}
+$('dialog').addEventListener('click', nextLine);
+
+const SANTA = text => ({ who: '산타', face: '🎅', text });
+
+/* =========================================================
+   마을 사람들 / 장소
+   ========================================================= */
+function restAtHouse() {
+  P.hp = P.maxHp; P.mp = P.maxMp; save(); updHud(); sfx('heal');
+  say([{ who: '산타의 오두막', face: '🏠', text: '벽난로 앞에서 따끈한 코코아를 마시며 푹 쉬었다… 🔥\nHP와 MP가 모두 회복되었다!' },
+       { who: '산타의 오두막', face: '💾', text: '모험 기록이 저장되었다.' }]);
+}
+
+function talkRudolph() {
+  say([{ who: '루돌프', face: '🦌', text: P.gifts.length < 5
+      ? '산타 할아버지! 모험에 필요한 간식을 준비해 뒀어요. 사탕으로 바꿔 가세요!'
+      : '선물이 다 모였네요! 마녀와 싸우기 전에 푸딩을 꼭 챙기세요!' }], openShop);
+}
+
+function talkElf() {
+  const n = P.gifts.length;
+  const hint = [
+    '얼음 마녀 블리자가 선물 자루를 찢어서 선물이 숲과 얼음 들판에 흩어졌어요!\n먼저 마을 위쪽 숲의 왼편을 찾아보세요. 🍪 쿠키맨이 곰인형을 들고 갔대요.',
+    '숲 오른편 성벽 근처에서 태엽 소리가 들렸어요. 숲 맨 위쪽에는 무서운 북극곰도 있대요!',
+    '숲에서 충분히 강해졌다면 남쪽의 얼음 들판으로! 호수 한가운데 작은 섬이 있어요.',
+    '얼음 들판 오른쪽 끝에 엄청 큰 눈사람이 서 있대요. 레벨을 올리고 가세요!',
+    '마지막 선물만 남았어요! 얼음 들판 남동쪽 끝이에요.',
+    '선물 다섯 개가 다 모였어요! 이제 길을 따라 북쪽 얼음 성문으로 가세요. 블리자를 혼내 주세요! ✨',
+  ][Math.min(n, 5)];
+  say([{ who: '꼬마 요정 티노', face: '🧝', text: hint },
+       { who: '꼬마 요정 티노', face: '🧝', text: `지금 산타 할아버지는 Lv.${P.lv}이에요. 오두막에서 쉬면 회복하고 저장할 수 있어요!` }]);
+}
+
+function knockDoor() {
+  if (P.doorOpen) return;
+  if (P.gifts.length < 5) {
+    say([{ who: '얼음 성문', face: '🔒', text: `차가운 문에 글씨가 새겨져 있다.\n「다섯 개의 선물이 모일 때, 문이 열리리라.」\n(남은 선물: ${5 - P.gifts.length}개)` }]);
+    return;
+  }
+  P.doorOpen = true; buildMap(); save(); sfx('gift');
+  say([{ who: '얼음 성문', face: '🔓', text: '다섯 선물이 빛나자 얼음 성문이 우르르 녹아내렸다!' },
+       SANTA('블리자, 기다려라! 선물 자루를 돌려받으러 왔다! 호호호!')]);
+}
+
+function meetBoss() {
+  say([{ who: '얼음 마녀 블리자', face: '🧙‍♀️', text: '흥, 여기까지 오다니. 크리스마스 따위 영원한 겨울로 덮어 버릴 거야!' },
+       SANTA('모든 아이들이 선물을 기다리고 있어. 자루를 돌려주렴!'),
+       { who: '얼음 마녀 블리자', face: '🧙‍♀️', text: '그렇게 갖고 싶으면 빼앗아 보시지! 얼어붙어라!' }],
+      () => encounter(BOSS, { boss: true, noFlee: true, onWin: ending }));
+}
+
+function giftEvent(key) {
+  const g = GIFTS[key]; if (!g || P.gifts.includes(key)) return;
+  say([SANTA(`저기 ${josa(g.name, '이', '가')} 있다! ${g.icon}`),
+       { who: g.guard.name, face: g.guard.emo, text: g.line }],
+      () => encounter(g.guard, { big: true, noFlee: true, tier: key === '14,10' || key === '21,13' ? 2 : 1, onWin: () => collectGift(key) }));
+}
+
+function collectGift(key) {
+  const g = GIFTS[key];
+  P.gifts.push(key); buildMap(); save(); updHud(); sfx('gift');
+  const lines = [{ who: '선물 되찾기', face: g.icon, text: `${josa(g.name, '을', '를')} 되찾았다! (${P.gifts.length}/5)` }];
+  if (P.gifts.length === 5) lines.push({ who: '???', face: '🏰', text: '어디선가 얼음 성문이 우르릉 흔들리는 소리가 들린다…\n길을 따라 북쪽 성문으로 가 보자!' });
+  say(lines);
+}
+
+/* =========================================================
+   전투
+   ========================================================= */
+let B = null;
+const log = msg => {
+  const el = $('bLog'), d = document.createElement('div');
+  d.textContent = msg; el.appendChild(d);
+  while (el.children.length > 3) el.firstChild.remove();
+};
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function startBattle(foe, opts = {}) {
+  mode = 'battle';
+  B = { foe: { ...foe, maxHp: foe.hp }, opts, busy: false, stun: 0, guard: false, phase: 1, used: {} };
+  const el = $('battle');
+  el.className = 'ov show ' + (opts.boss ? 'boss' : 't' + (opts.tier || 1));
+  $('foeEmo').textContent = foe.emo;
+  $('foeEmo').className = 'foe-emo emo' + (opts.big || opts.boss ? ' big' : '');
+  $('foeName').textContent = foe.name;
+  $('bLog').innerHTML = '';
+  log(`${josa(foe.name, '이', '가')} 나타났다!`);
+  updBattle(); showCmds('main');
+}
+
+function updBattle() {
+  if (!B) return;
+  $('foeHp').style.width = Math.max(0, B.foe.hp / B.foe.maxHp * 100) + '%';
+  $('bLv').textContent = P.lv;
+  $('bHp').textContent = `${P.hp}/${P.maxHp}`; $('bHpBar').style.width = (P.hp / P.maxHp * 100) + '%';
+  $('bMp').textContent = `${P.mp}/${P.maxMp}`; $('bMpBar').style.width = (P.mp / P.maxMp * 100) + '%';
+  $('bMe').classList.toggle('guard', B.guard);
+  $('foeEmo').classList.toggle('stunned', B.stun > 0);
+  updHud();
+}
+
+let cmdMode = 'main';
+function showCmds(kind) {
+  cmdMode = kind;
+  const box = $('bCmds'); box.innerHTML = '';
+  const add = (label, sub, fn, disabled) => {
+    const b = document.createElement('button');
+    b.className = 'cmd'; b.disabled = !!disabled || B.busy;
+    b.innerHTML = `<span class="k">${box.children.length + 1}</span>${label}${sub ? `<small>${sub}</small>` : ''}`;
+    b.onclick = () => { if (!B.busy) fn(); };
+    box.appendChild(b);
+  };
+  if (kind === 'main') {
+    add('⚔️ 공격', '선물 자루 휘두르기', () => act({ type: 'attack' }));
+    add('✨ 기술', `MP ${P.mp}`, () => showCmds('skill'));
+    add('🎒 아이템', '간식 먹기', () => showCmds('item'));
+    add('🛡️ 방어', '피해 절반 · MP+2', () => act({ type: 'guard' }));
+    add('🏃 도망', B.opts.noFlee ? '도망칠 수 없다' : '65% 성공', () => act({ type: 'flee' }), B.opts.noFlee);
+  } else if (kind === 'skill') {
+    SKILLS.filter(s => s.lv <= P.lv).forEach(s =>
+      add(`${s.icon} ${s.name}`, `MP ${s.mp} · ${s.desc}`, () => act({ type: 'skill', s }), P.mp < s.mp));
+    add('↩️ 뒤로', '', () => showCmds('main'));
+  } else if (kind === 'item') {
+    Object.entries(ITEMS).forEach(([id, it]) => {
+      if (P.items[id] > 0) add(`${it.icon} ${it.name} ×${P.items[id]}`, it.desc, () => act({ type: 'item', id }));
+    });
+    if (box.children.length === 0) log('가방에 쓸 수 있는 아이템이 없다…');
+    add('↩️ 뒤로', '', () => showCmds('main'));
+  }
+}
+
+function calcDmg(atk, mult, def) {
+  const raw = atk * mult * (.9 + Math.random() * .2);
+  return Math.max(1, Math.round(raw - def * .6));
+}
+
+function popNum(text, cls, who) {
+  const p = document.createElement('div');
+  p.className = 'pop ' + cls; p.textContent = text;
+  if (who === 'foe') { p.style.left = (46 + Math.random() * 8) + '%'; p.style.top = '22%'; }
+  else { p.style.left = '18%'; p.style.top = '70%'; }
+  $('battle').appendChild(p);
+  setTimeout(() => p.remove(), 1000);
+}
+
+function hurtFoe(dmg, crit) {
+  B.foe.hp = Math.max(0, B.foe.hp - dmg);
+  const e = $('foeEmo'); e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit');
+  popNum(dmg, crit ? 'crit' : 'dmg', 'foe');
+  sfx(crit ? 'crit' : 'hit');
+}
+
+async function act(a) {
+  if (B.busy) return;
+  B.busy = true; showCmds('main');
+  const f = B.foe;
+
+  if (a.type === 'attack') {
+    const crit = Math.random() < .12;
+    const d = calcDmg(P.atk, crit ? 1.5 : 1, f.def);
+    log(crit ? `회심의 일격! ${f.name}에게 ${d}의 피해!` : `산타의 공격! ${f.name}에게 ${d}의 피해!`);
+    hurtFoe(d, crit);
+  } else if (a.type === 'skill') {
+    const s = a.s; P.mp -= s.mp;
+    if (s.kind === 'dmg') {
+      const d = calcDmg(P.atk, s.mult, f.def);
+      log(`${s.icon} ${s.name}! ${f.name}에게 ${d}의 피해!`); hurtFoe(d, s.mult > 2);
+    } else if (s.kind === 'heal') {
+      const h = Math.min(P.maxHp - P.hp, Math.round(P.maxHp * s.amt));
+      P.hp += h; log(`${s.icon} ${s.name}을 마셨다! HP ${h} 회복!`); popNum('+' + h, 'heal', 'me'); sfx('heal');
+    } else if (s.kind === 'stun') {
+      const ok = Math.random() < s.chance * (1 - (f.stunRes || 0));
+      if (ok) { B.stun = 1; log(`${s.icon} 호호호! ${josa(f.name, '이', '가')} 깜짝 놀라 얼어붙었다!`); sfx('crit'); }
+      else log(`${s.icon} 호호호! …하지만 ${josa(f.name, '은', '는')} 꿈쩍도 하지 않았다.`);
+    }
+  } else if (a.type === 'item') {
+    const it = ITEMS[a.id]; P.items[a.id]--;
+    if (it.dmg) { log(`${it.icon} ${it.name} 펑! ${f.name}에게 ${it.dmg}의 피해!`); hurtFoe(it.dmg, true); }
+    else { const msg = useItemEffect(it); log(`${it.icon} ${it.name}! ${msg}`); popNum('♥', 'heal', 'me'); sfx('heal'); }
+  } else if (a.type === 'guard') {
+    B.guard = true; P.mp = Math.min(P.maxMp, P.mp + 2);
+    log('🛡️ 산타는 몸을 웅크리고 방어 자세를 취했다. (MP +2)');
+  } else if (a.type === 'flee') {
+    if (Math.random() < .65) {
+      log('🏃 산타는 재빨리 도망쳤다!'); sfx('flee');
+      await wait(700); return endBattle();
+    }
+    log('🏃 도망치려 했지만 길이 막혔다!');
+  }
+  updBattle();
+  await wait(750);
+  if (f.hp <= 0) return victory();
+  await enemyTurn();
+}
+
+async function enemyTurn() {
+  const f = B.foe;
+  if (f.boss && B.phase === 1 && f.hp <= f.maxHp / 2) {
+    B.phase = 2; f.atk += 6;
+    $('battle').classList.add('p2');
+    log('❄️ 블리자: "제법이구나… 이제 진짜 눈보라를 보여주마!" (공격력 상승)');
+    sfx('encounter'); await wait(1100);
+  }
+  if (B.stun > 0) {
+    B.stun--; log(`${josa(f.name, '은', '는')} 정신을 차리지 못하고 있다…`);
+  } else {
+    const pool = (f.skills || []).filter(s => (!s.phase || s.phase <= B.phase) && !(s.once && B.used[s.name]));
+    let sk = null;
+    for (const s of pool) if (Math.random() < s.chance) { sk = s; break; }
+    if (sk && sk.heal) {
+      B.used[sk.name] = true;
+      const h = Math.round(f.maxHp * sk.heal); f.hp = Math.min(f.maxHp, f.hp + h);
+      log(`🪞 ${f.name}의 ${sk.name}! 상처가 얼음으로 메워져 HP ${h} 회복!`); sfx('heal');
+    } else {
+      const mult = sk ? sk.mult : 1;
+      let d = calcDmg(f.atk, mult, P.def);
+      if (B.guard) d = Math.ceil(d / 2);
+      P.hp = Math.max(0, P.hp - d);
+      log(sk ? `${f.name}의 ${sk.name}! 산타는 ${d}의 피해를 입었다!` : `${f.name}의 공격! 산타는 ${d}의 피해를 입었다!`);
+      popNum('-' + d, 'ouch', 'me'); sfx('ouch');
+      const st = $('stage'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
+    }
+  }
+  B.guard = false;
+  updBattle();
+  await wait(500);
+  if (P.hp <= 0) return defeat();
+  B.busy = false; showCmds('main');
+}
+
+function gainExp(n) {
+  P.exp += n; const msgs = [];
+  while (P.exp >= need(P.lv)) {
+    P.exp -= need(P.lv); P.lv++;
+    P.maxHp += 12; P.maxMp += 4; P.atk += 3; P.def += 2;
+    P.hp = P.maxHp; P.mp = P.maxMp;
+    msgs.push({ who: '레벨 업!', face: '⭐', text: `산타는 Lv.${P.lv}이 되었다!\n최대 HP +12 · 최대 MP +4 · 공격 +3 · 방어 +2 (HP·MP 모두 회복)` });
+    SKILLS.filter(s => s.lv === P.lv).forEach(s => msgs.push({ who: '새 기술', face: s.icon, text: `새 기술 「${s.name}」을 배웠다!\n${s.desc} (MP ${s.mp})` }));
+  }
+  return msgs;
+}
+
+async function victory() {
+  const f = B.foe;
+  $('foeEmo').classList.add('dead');
+  log(`${josa(f.name, '을', '를')} 물리쳤다!`);
+  sfx('win'); P.wins++;
+  await wait(1000);
+  const lines = [];
+  if (!f.boss) {
+    P.gold += f.gold;
+    lines.push({ who: '승리!', face: '🏆', text: `경험치 ${f.exp}와 사탕 🍬${f.gold}개를 얻었다!` });
+    if (!B.opts.big && Math.random() < .2) { P.items.cookie++; lines.push({ who: '전리품', face: '🍪', text: '진저 쿠키를 주웠다!' }); }
+    lines.push(...gainExp(f.exp));
+  }
+  const onWin = B.opts.onWin;
+  endBattle();
+  if (lines.length) say(lines, onWin); else if (onWin) onWin();
+  if (lines.some(l => l.who === '레벨 업!')) sfx('level');
+}
+
+function defeat() {
+  sfx('lose');
+  endBattle();
+  say([{ who: '', face: '💫', text: '산타는 눈밭에 쓰러지고 말았다…' },
+       { who: '루돌프', face: '🦌', text: '산타 할아버지! 정신 차리세요! 오두막까지 썰매로 모셔다 드릴게요.\n(가진 사탕의 절반을 잃었다)' }],
+      () => {
+        P.hp = P.maxHp; P.mp = P.maxMp; P.gold = Math.floor(P.gold / 2);
+        P.x = HOME_SPOT.x; P.y = HOME_SPOT.y; updHud(); save();
+      });
+}
+
+function endBattle() {
+  $('battle').className = 'ov';
+  B = null; mode = 'map'; grace = 3; updHud();
+}
+
+/* =========================================================
+   아이템 · 가방 · 상점
+   ========================================================= */
+function useItemEffect(it) {
+  if (it.full) { P.hp = P.maxHp; P.mp = P.maxMp; return 'HP와 MP가 모두 회복됐다!'; }
+  if (it.hp) { const h = Math.min(it.hp, P.maxHp - P.hp); P.hp += h; return `HP ${h} 회복!`; }
+  if (it.mp) { const m = Math.min(it.mp, P.maxMp - P.mp); P.mp += m; return `MP ${m} 회복!`; }
+  return '';
+}
+
+function openShop() {
+  mode = 'shop'; renderShop(); $('shop').classList.add('show');
+}
+function renderShop() {
+  $('shopGold').textContent = P.gold;
+  $('shopList').innerHTML = '';
+  Object.entries(ITEMS).forEach(([id, it]) => {
+    const row = document.createElement('div'); row.className = 'row-item';
+    row.innerHTML = `<div class="ic emo">${it.icon}</div><div class="info"><b>${it.name} <small>(보유 ${P.items[id]})</small></b><span>${it.desc}</span></div>`;
+    const b = document.createElement('button'); b.className = 'btn primary'; b.textContent = `🍬 ${it.price}`;
+    b.disabled = P.gold < it.price;
+    b.onclick = () => { P.gold -= it.price; P.items[id]++; sfx('buy'); renderShop(); updHud(); };
+    row.appendChild(b); $('shopList').appendChild(row);
+  });
+}
+function closeShop() {
+  $('shop').classList.remove('show'); save();
+  say([{ who: '루돌프', face: '🦌', text: '조심히 다녀오세요! 메리 크리스마스! 🔴' }]);
+}
+$('shopClose').onclick = closeShop;
+
+function openBag() {
+  if (mode !== 'map') return;
+  mode = 'bag'; renderBag(); $('bag').classList.add('show');
+}
+function renderBag() {
+  $('bagStats').innerHTML = `
+    <div>레벨 <b>${P.lv}</b></div><div>HP <b>${P.hp}/${P.maxHp}</b></div><div>MP <b>${P.mp}/${P.maxMp}</b></div>
+    <div>공격 <b>${P.atk}</b></div><div>방어 <b>${P.def}</b></div><div>경험치 <b>${P.exp}/${need(P.lv)}</b></div>
+    <div>사탕 <b>🍬 ${P.gold}</b></div><div>걸음 <b>${P.steps}</b></div><div>승리 <b>${P.wins}</b></div>`;
+  $('bagGifts').innerHTML = GIFT_ORDER.map(k => {
+    const g = GIFTS[k], got = P.gifts.includes(k);
+    return `<div class="${got ? '' : 'no'}"><span class="ic emo">${got ? g.icon : '❔'}</span>${got ? g.name : '???'}</div>`;
+  }).join('');
+  $('bagSkills').innerHTML = SKILLS.map(s => `
+    <div class="row-item" style="${s.lv > P.lv ? 'opacity:.4' : ''}"><div class="ic emo">${s.icon}</div>
+    <div class="info"><b>${s.lv > P.lv ? `??? (Lv.${s.lv}에 습득)` : s.name}</b><span>${s.lv > P.lv ? '' : `MP ${s.mp} · ${s.desc}`}</span></div></div>`).join('');
+  $('bagItems').innerHTML = '';
+  Object.entries(ITEMS).forEach(([id, it]) => {
+    const row = document.createElement('div'); row.className = 'row-item';
+    row.innerHTML = `<div class="ic emo">${it.icon}</div><div class="info"><b>${it.name} ×${P.items[id]}</b><span>${it.desc}</span></div>`;
+    if (!it.battleOnly) {
+      const b = document.createElement('button'); b.className = 'btn'; b.textContent = '사용';
+      b.disabled = P.items[id] < 1 || (it.hp && P.hp >= P.maxHp && !it.full) || (it.mp && P.mp >= P.maxMp) || (it.full && P.hp >= P.maxHp && P.mp >= P.maxMp);
+      b.onclick = () => { P.items[id]--; toast(`${it.icon} ${useItemEffect(it)}`); sfx('heal'); updHud(); renderBag(); };
+      row.appendChild(b);
+    }
+    $('bagItems').appendChild(row);
+  });
+}
+function closeBag() { $('bag').classList.remove('show'); mode = 'map'; }
+$('bagClose').onclick = closeBag;
+$('bagBtn').onclick = () => mode === 'bag' ? closeBag() : openBag();
+
+/* =========================================================
+   HUD · 알림
+   ========================================================= */
+function updHud() {
+  if (!P) return;
+  $('hLv').textContent = P.lv;
+  $('hHp').textContent = `${P.hp}/${P.maxHp}`; $('hHpBar').style.width = (P.hp / P.maxHp * 100) + '%';
+  $('hMp').textContent = `${P.mp}/${P.maxMp}`; $('hMpBar').style.width = (P.mp / P.maxMp * 100) + '%';
+  $('hXpBar').style.width = (P.exp / need(P.lv) * 100) + '%';
+  $('hGold').textContent = P.gold; $('hGifts').textContent = P.gifts.length;
+}
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* =========================================================
+   시작 · 엔딩
+   ========================================================= */
+function startGame(cont) {
+  P = cont ? JSON.parse(localStorage.getItem(SAVE_KEY)) : newPlayer();
+  buildMap(); updHud();
+  $('title').classList.remove('show');
+  mode = 'map';
+  if (!cont) {
+    save();
+    say([{ who: '', face: '🌙', text: '크리스마스 이브 밤, 북쪽 마을에 차가운 눈보라가 몰아쳤다.' },
+         { who: '얼음 마녀 블리자', face: '🧙‍♀️', text: '호호호… 선물이 없으면 크리스마스도 없지! 이 자루는 내가 가져가마!' },
+         { who: '', face: '💨', text: '마녀가 선물 자루를 낚아채 날아가자, 찢어진 자루에서 선물 다섯 개가 사방으로 흩어졌다…' },
+         SANTA('이런! 아이들이 선물을 기다리고 있는데… 선물을 모두 되찾고 블리자를 혼내 줘야겠군!'),
+         { who: '안내', face: '💡', text: '방향키나 WASD로 움직여요.\n요정 🧝과 루돌프 🦌, 오두막 🏠에 부딪히면 말을 걸 수 있어요.\n숲(눈 덮인 땅)과 얼음 들판에서는 몬스터가 나타나요!' }]);
+  } else {
+    toast(`Lv.${P.lv} 산타, 다시 출발! 🎅`);
+  }
+}
+
+function ending() {
+  P.bossDead = true; buildMap(); save();
+  say([{ who: '얼음 마녀 블리자', face: '🧙‍♀️', text: '으윽… 내가 지다니… 사실은… 나만 선물을 한 번도 못 받아서 심술이 났던 거야…' },
+       SANTA('그랬구나, 블리자. 그럼 올해 첫 번째 선물은 너에게 주마. 호호호! 🎁'),
+       { who: '얼음 마녀 블리자', face: '🥹', text: '…따뜻하다. 고마워요, 산타 할아버지. 메리… 크리스마스.' },
+       { who: '', face: '🛷', text: '되찾은 선물 자루를 썰매에 싣고, 산타와 루돌프는 밤하늘로 날아올랐다!' }],
+      () => {
+        mode = 'ending';
+        $('endText').innerHTML = `모든 선물을 무사히 아이들에게 전해 주었어요!<br><br>
+          최종 레벨 <b>Lv.${P.lv}</b> · 걸음 수 <b>${P.steps}</b> · 물리친 적 <b>${P.wins}</b>`;
+        $('ending').classList.add('show');
+        sfx('level');
+        const box = $('ending');
+        for (let i = 0; i < 40; i++) {
+          const c = document.createElement('div'); c.className = 'confetti emo';
+          c.textContent = ['🎁', '⭐', '❄️', '🎄', '🔔', '✨'][i % 6];
+          c.style.left = Math.random() * 100 + '%';
+          c.style.animationDuration = 3 + Math.random() * 4 + 's';
+          c.style.animationDelay = Math.random() * 3 + 's';
+          box.appendChild(c);
+        }
+      });
+}
+
+$('newBtn').onclick = () => {
+  if (hasSave() && !confirm('저장된 기록이 지워지고 처음부터 시작해요. 괜찮을까요?')) return;
+  startGame(false);
+};
+$('contBtn').onclick = () => startGame(true);
+$('againBtn').onclick = () => {
+  localStorage.removeItem(SAVE_KEY);
+  $('ending').classList.remove('show');
+  $('ending').querySelectorAll('.confetti').forEach(c => c.remove());
+  startGame(false);
+};
+
+/* =========================================================
+   입력
+   ========================================================= */
+const KEYDIR = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' };
+
+addEventListener('keydown', e => {
+  const dir = KEYDIR[e.key];
+  if (dir) e.preventDefault();
+  if (mode === 'map') {
+    if (dir && !held.includes(dir)) held.push(dir);
+    if (e.key === 'i' || e.key === 'I') openBag();
+  } else if (mode === 'dialog') {
+    if (e.key === ' ' || e.key === 'Enter' || e.key === 'z') { e.preventDefault(); nextLine(); }
+  } else if (mode === 'battle' && B && !B.busy) {
+    const n = parseInt(e.key, 10);
+    const btns = $('bCmds').querySelectorAll('.cmd');
+    if (n >= 1 && n <= btns.length && !btns[n - 1].disabled) btns[n - 1].click();
+    if ((e.key === 'Escape' || e.key === 'Backspace') && cmdMode !== 'main') showCmds('main');
+  } else if (mode === 'shop') {
+    if (e.key === 'Escape') closeShop();
+  } else if (mode === 'bag') {
+    if (e.key === 'Escape' || e.key === 'i' || e.key === 'I') closeBag();
+  } else if (mode === 'title') {
+    if (e.key === 'Enter') hasSave() ? startGame(true) : startGame(false);
+  }
+});
+addEventListener('keyup', e => {
+  const dir = KEYDIR[e.key];
+  if (dir) { const i = held.indexOf(dir); if (i >= 0) held.splice(i, 1); }
+});
+addEventListener('blur', () => held.length = 0);
+
+document.querySelectorAll('.dpad button').forEach(b => {
+  const dir = b.dataset.dir;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); if (mode === 'map' && !held.includes(dir)) held.push(dir); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => {
+    const i = held.indexOf(dir); if (i >= 0) held.splice(i, 1);
+  }));
+});
+$('padA').onclick = () => { if (mode === 'dialog') nextLine(); else if (mode === 'map') openBag(); };
+
+/* =========================================================
+   효과음 (Web Audio)
+   ========================================================= */
+let actx = null;
+function tone(f, t, d, vol = .12, type = 'square') {
+  const a = actx, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + d);
+}
+function sfx(kind) {
+  if (!soundOn) return;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
+  const t = actx.currentTime;
+  const seq = (notes, step, d, vol, type) => notes.forEach((f, i) => tone(f, t + i * step, d, vol, type));
+  switch (kind) {
+    case 'hit': tone(220, t, .08, .1); tone(140, t + .04, .1, .08); break;
+    case 'crit': seq([520, 780, 1040], .05, .12, .09); break;
+    case 'ouch': tone(160, t, .18, .12, 'sawtooth'); tone(110, t + .06, .2, .1, 'sawtooth'); break;
+    case 'heal': seq([660, 880, 1100], .07, .2, .07, 'sine'); break;
+    case 'win': seq([523, 659, 784, 1047], .1, .22, .08, 'triangle'); break;
+    case 'level': seq([523, 659, 784, 1047, 1319], .09, .3, .08, 'triangle'); break;
+    case 'gift': seq([784, 988, 1175, 1568], .08, .35, .07, 'sine'); break;
+    case 'encounter': seq([880, 660, 880, 660], .06, .07, .07); break;
+    case 'buy': seq([988, 1319], .06, .12, .07, 'sine'); break;
+    case 'flee': seq([600, 450, 300], .05, .08, .07); break;
+    case 'lose': seq([392, 330, 262, 196], .18, .3, .08, 'triangle'); break;
+  }
+}
+$('sndBtn').onclick = () => { soundOn = !soundOn; $('sndBtn').textContent = soundOn ? '🔊' : '🔇'; };
+
+/* =========================================================
+   메인 루프
+   ========================================================= */
+function loop(t) {
+  requestAnimationFrame(loop);
+  if (!P) { P = newPlayer(); buildMap(); }
+  if (moving && t - moveStart >= MOVE_MS) { moving = false; onStep(); }
+  if (!moving && mode === 'map' && held.length) {
+    const [dx, dy] = DIRS[held[held.length - 1]];
+    tryMove(dx, dy);
+  }
+  draw(t);
+}
+$('contBtn').disabled = !hasSave();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

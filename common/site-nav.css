@@ -1,0 +1,50 @@
+/* 모든 페이지 공통 상단 메뉴 (index.html과 같은 모양) */
+:root {
+  --site-bg: #f5f1ea;
+  --site-paper: #fffdf9;
+  --site-ink: #2d3a4a;
+  --site-muted: #6b7684;
+  --site-line: #e3ddd2;
+  --site-accent: #e07a4f;
+  --site-accent-soft: #fbe7dc;
+  --site-nav-h: 60px;
+  --site-font: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+html { scroll-padding-top: calc(var(--site-nav-h) + 12px); }
+
+.site-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: var(--site-nav-h);
+  background: rgba(255, 253, 249, 0.9);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--site-line);
+  font-family: var(--site-font);
+  line-height: 1.6;
+}
+.site-nav .site-wrap {
+  max-width: 1080px; height: 100%; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.site-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.site-logo { font-weight: 800; font-size: 18px; text-decoration: none; color: var(--site-ink); white-space: nowrap; }
+.site-logo span { color: var(--site-accent); }
+.site-here {
+  font-size: 14px; color: var(--site-muted); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.site-here::before { content: "›"; margin-right: 8px; color: var(--site-line); font-weight: 700; }
+.site-menu { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.site-menu a {
+  display: block; padding: 6px 12px; border-radius: 999px;
+  text-decoration: none; font-size: 14px; color: var(--site-muted); white-space: nowrap;
+}
+.site-menu a:hover, .site-menu a:focus-visible { background: var(--site-accent-soft); color: var(--site-ink); }
+
+@media (max-width: 600px) {
+  :root { --site-nav-h: 52px; }
+  .site-nav .site-wrap { padding: 0 12px; }
+  .site-logo { font-size: 16px; }
+  .site-here { display: none; }
+  .site-menu a { padding: 5px 9px; font-size: 13px; }
+}
